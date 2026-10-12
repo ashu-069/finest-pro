@@ -1,0 +1,1978 @@
+/*==================================================
+                FinNest Authentication
+==================================================*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+
+    font-family: 'Poppins', sans-serif;
+
+    background: #07111f;
+
+    color: #fff;
+
+    overflow: hidden;
+
+    height: 100vh;
+
+}
+
+/*=====================================
+            CURSOR GLOW
+=====================================*/
+
+.cursor-glow {
+
+    position: fixed;
+
+    width: 320px;
+
+    height: 320px;
+
+    border-radius: 50%;
+
+    background: radial-gradient(circle,
+            rgba(37, 99, 235, .22),
+            transparent 70%);
+
+    pointer-events: none;
+
+    transform: translate(-50%, -50%);
+
+    z-index: 1;
+
+    transition: transform .08s linear;
+
+}
+
+/*=====================================
+        PREMIUM BACKGROUND
+=====================================*/
+
+.background {
+
+    position: fixed;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(135deg,
+            #07111f,
+            #0b1730,
+            #081423);
+
+    z-index: -5;
+
+}
+
+/*=====================================
+        AURORA
+=====================================*/
+
+.aurora {
+
+    position: absolute;
+
+    border-radius: 50%;
+
+    filter: blur(120px);
+
+    opacity: .55;
+
+    animation: auroraMove 18s ease-in-out infinite;
+
+}
+
+.aurora1 {
+
+    width: 450px;
+
+    height: 450px;
+
+    background: #2563eb;
+
+    left: -120px;
+
+    top: -120px;
+
+}
+
+.aurora2 {
+
+    width: 380px;
+
+    height: 380px;
+
+    background: #7c3aed;
+
+    right: -100px;
+
+    top: 120px;
+
+    animation-delay: 6s;
+
+}
+
+.aurora3 {
+
+    width: 430px;
+
+    height: 430px;
+
+    background: #06b6d4;
+
+    left: 35%;
+
+    bottom: -150px;
+
+    animation-delay: 12s;
+
+}
+
+@keyframes auroraMove {
+
+    0%,
+    100% {
+
+        transform:
+            translate(0, 0) scale(1);
+
+    }
+
+    50% {
+
+        transform:
+            translate(70px, -70px) scale(1.25);
+
+    }
+
+}
+
+/*=====================================
+        GRID OVERLAY
+=====================================*/
+
+.grid-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+
+        linear-gradient(rgba(255, 255, 255, .03) 1px,
+            transparent 1px),
+
+        linear-gradient(90deg,
+            rgba(255, 255, 255, .03) 1px,
+            transparent 1px);
+
+    background-size: 40px 40px;
+
+    mask-image:
+        radial-gradient(circle,
+            black 45%,
+            transparent 95%);
+
+}
+
+/*=====================================
+        MAIN CONTAINER
+=====================================*/
+
+.login-container {
+
+    width: 92%;
+
+    max-width: 1450px;
+
+    height: 90vh;
+
+    margin: 5vh auto;
+
+    display: grid;
+
+    grid-template-columns: 1.1fr .9fr;
+
+    background: rgba(255, 255, 255, .05);
+
+    backdrop-filter: blur(35px);
+
+    border: 1px solid rgba(255, 255, 255, .12);
+
+    border-radius: 32px;
+
+    overflow: hidden;
+
+    position: relative;
+
+    box-shadow:
+
+        0 30px 80px rgba(0, 0, 0, .45),
+
+        inset 0 1px 1px rgba(255, 255, 255, .15);
+
+}
+
+/* Premium Border */
+
+.login-container::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    border-radius: 32px;
+
+    padding: 1px;
+
+    background:
+
+        linear-gradient(135deg,
+
+            rgba(255, 255, 255, .25),
+
+            transparent,
+
+            rgba(37, 99, 235, .3));
+
+    -webkit-mask:
+
+        linear-gradient(#fff 0 0) content-box,
+
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+
+    mask-composite: exclude;
+
+    pointer-events: none;
+
+}
+
+/*==================================================
+                LEFT PANEL
+==================================================*/
+
+.left-panel {
+
+    position: relative;
+
+    padding: 70px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    overflow: hidden;
+
+    animation: slideLeft .8s ease;
+
+}
+
+.left-panel h1 {
+
+    font-size: 54px;
+
+    font-weight: 700;
+
+    line-height: 1.15;
+
+    margin-bottom: 20px;
+
+}
+
+.left-panel h1 span {
+
+    background: linear-gradient(135deg,
+            #60a5fa,
+            #22d3ee,
+            #7c3aed);
+
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+}
+
+.left-panel p {
+
+    font-size: 18px;
+
+    color: rgba(255, 255, 255, .75);
+
+    line-height: 1.8;
+
+    max-width: 500px;
+
+    margin-bottom: 45px;
+
+}
+
+/*==================================================
+                PARTICLES
+==================================================*/
+
+.particles {
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    overflow: hidden;
+
+}
+
+.particles span {
+
+    position: absolute;
+
+    width: 8px;
+
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: white;
+
+    opacity: .4;
+
+    animation: floatParticle 15s linear infinite;
+
+}
+
+.particles span:nth-child(1) {
+
+    left: 8%;
+    bottom: -20px;
+    animation-delay: 0s;
+
+}
+
+.particles span:nth-child(2) {
+
+    left: 22%;
+    bottom: -20px;
+    animation-delay: 2s;
+
+}
+
+.particles span:nth-child(3) {
+
+    left: 38%;
+    bottom: -20px;
+    animation-delay: 5s;
+
+}
+
+.particles span:nth-child(4) {
+
+    left: 55%;
+    bottom: -20px;
+    animation-delay: 7s;
+
+}
+
+.particles span:nth-child(5) {
+
+    left: 75%;
+    bottom: -20px;
+    animation-delay: 10s;
+
+}
+
+.particles span:nth-child(6) {
+
+    left: 88%;
+    bottom: -20px;
+    animation-delay: 12s;
+
+}
+
+.particles span:nth-child(7) {
+
+    left: 95%;
+    bottom: -20px;
+    animation-delay: 14s;
+
+}
+
+@keyframes floatParticle {
+
+    0% {
+
+        transform:
+            translateY(0) scale(.5);
+
+        opacity: 0;
+
+    }
+
+    15% {
+
+        opacity: .5;
+
+    }
+
+    100% {
+
+        transform:
+            translateY(-850px) scale(1.2);
+
+        opacity: 0;
+
+    }
+
+}
+
+/*==================================================
+            LEFT PANEL ANIMATION
+==================================================*/
+
+@keyframes slideLeft {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateX(-60px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateX(0);
+
+    }
+
+}
+
+/*==================================================
+                PREMIUM BANK CARD
+==================================================*/
+
+.bank-card {
+
+    position: relative;
+
+    width: 390px;
+
+    height: 240px;
+
+    border-radius: 28px;
+
+    padding: 28px;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(135deg,
+            rgba(255, 255, 255, .18),
+            rgba(255, 255, 255, .06));
+
+    backdrop-filter: blur(25px);
+
+    border: 1px solid rgba(255, 255, 255, .12);
+
+    box-shadow:
+
+        0 25px 60px rgba(0, 0, 0, .35),
+
+        inset 0 1px 1px rgba(255, 255, 255, .15);
+
+    transition:
+
+        transform .15s ease,
+
+        box-shadow .35s ease;
+
+    transform-style: preserve-3d;
+
+    will-change: transform;
+
+    cursor: pointer;
+
+    margin-bottom: 45px;
+
+}
+
+.bank-card:hover {
+
+    box-shadow:
+
+        0 35px 80px rgba(37, 99, 235, .35);
+
+}
+
+/*============================
+        CARD GLOW
+============================*/
+
+.card-bg {
+
+    position: absolute;
+
+    width: 260px;
+
+    height: 260px;
+
+    border-radius: 50%;
+
+    background:
+
+        radial-gradient(circle,
+
+            rgba(255, 255, 255, .16),
+
+            transparent 70%);
+
+    right: -90px;
+
+    top: -110px;
+
+}
+
+/*============================
+        SHINE EFFECT
+============================*/
+
+.shine {
+
+    position: absolute;
+
+    top: -100px;
+
+    left: -140px;
+
+    width: 80px;
+
+    height: 420px;
+
+    background:
+
+        rgba(255, 255, 255, .18);
+
+    transform: rotate(25deg);
+
+    animation: shineMove 5s linear infinite;
+
+}
+
+@keyframes shineMove {
+
+    0% {
+
+        left: -140px;
+
+    }
+
+    100% {
+
+        left: 520px;
+
+    }
+
+}
+
+/*============================
+            CHIP
+============================*/
+
+.chip {
+
+    position: absolute;
+
+    top: 28px;
+
+    left: 28px;
+
+    width: 62px;
+
+    height: 46px;
+
+    border-radius: 12px;
+
+    background:
+
+        linear-gradient(135deg,
+
+            #FFE082,
+
+            #FFD54F,
+
+            #FFC107);
+
+    box-shadow:
+
+        inset 0 2px 4px rgba(255, 255, 255, .6),
+
+        0 6px 18px rgba(0, 0, 0, .2);
+
+}
+
+/*============================
+        CONTACTLESS
+============================*/
+
+.wireless {
+
+    position: absolute;
+
+    right: 95px;
+
+    top: 30px;
+
+    font-size: 24px;
+
+    color: white;
+
+    opacity: .9;
+
+    transform: rotate(90deg);
+
+}
+
+/*============================
+            BRAND
+============================*/
+
+.brand {
+
+    position: absolute;
+
+    top: 28px;
+
+    right: 28px;
+
+    font-size: 26px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+}
+
+/*============================
+        BALANCE
+============================*/
+
+.amount {
+
+    position: absolute;
+
+    top: 80px;
+
+    left: 28px;
+
+    font-size: 32px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    line-height: 1;
+
+}
+
+/*============================
+        CARD NUMBER
+============================*/
+
+.number {
+
+    position: absolute;
+
+    top: 124px;
+
+    left: 28px;
+
+    font-size: 16px;
+
+    letter-spacing: 3px;
+
+    color: rgba(255, 255, 255, .85);
+
+    line-height: 1;
+
+}
+
+/*============================
+        HOLDER
+============================*/
+
+.holder {
+
+    position: absolute;
+
+    left: 28px;
+
+    bottom: 25px;
+
+    display: flex;
+
+    justify-content: flex-start;
+
+    gap: 35px;
+
+    align-items: center;
+
+}
+
+.holder small {
+
+    margin: 0;
+
+    font-size: 11px;
+
+    color: rgba(255, 255, 255, .55);
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
+
+    line-height: 1.2;
+
+}
+
+.holder h4 {
+
+    margin: 0;
+
+    margin-top: 4px;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    line-height: 1.2;
+
+}
+
+/*============================
+        MASTERCARD
+============================*/
+
+.mastercard {
+
+    position: absolute;
+
+    right: 28px;
+
+    bottom: 25px;
+
+    display: flex;
+
+}
+
+.mastercard span {
+
+    width: 34px;
+
+    height: 34px;
+
+    border-radius: 50%;
+
+}
+
+.mastercard span:first-child {
+
+    background: #EB001B;
+
+    margin-right: -10px;
+
+    opacity: .92;
+
+}
+
+.mastercard span:last-child {
+
+    background: #F79E1B;
+
+    opacity: .92;
+
+}
+
+/*==================================================
+                PORTFOLIO GRAPH
+==================================================*/
+
+.graph-card {
+
+    width: 420px;
+
+    padding: 24px;
+
+    border-radius: 24px;
+
+    background: rgba(255, 255, 255, .06);
+
+    border: 1px solid rgba(255, 255, 255, .10);
+
+    backdrop-filter: blur(20px);
+
+    box-shadow:
+
+        0 20px 45px rgba(0, 0, 0, .25);
+
+    margin-bottom: 30px;
+
+    transition: .35s ease;
+
+}
+
+.graph-card:hover {
+
+    transform: translateY(-8px);
+
+    box-shadow:
+
+        0 30px 60px rgba(37, 99, 235, .20);
+
+}
+
+.graph-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 18px;
+
+}
+
+.graph-header span:first-child {
+
+    font-size: 15px;
+
+    color: rgba(255, 255, 255, .70);
+
+}
+
+.graph-value {
+
+    color: #4ADE80;
+
+    font-weight: 600;
+
+    font-size: 18px;
+
+}
+
+/*==================================================
+                LINE GRAPH
+==================================================*/
+
+.line-chart {
+
+    width: 100%;
+
+    height: 140px;
+
+}
+
+.chart-path {
+
+    fill: none;
+
+    stroke: #60A5FA;
+
+    stroke-width: 5;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+    stroke-dasharray: 600;
+
+    stroke-dashoffset: 600;
+
+    filter: drop-shadow(0 0 10px #60A5FA);
+
+    animation:
+
+        drawChart 3s ease forwards,
+
+        graphGlow 2s infinite alternate;
+
+}
+
+@keyframes drawChart {
+
+    to {
+
+        stroke-dashoffset: 0;
+
+    }
+
+}
+
+@keyframes graphGlow {
+
+    from {
+
+        filter: drop-shadow(0 0 6px #60A5FA);
+
+    }
+
+    to {
+
+        filter: drop-shadow(0 0 18px #60A5FA);
+
+    }
+
+}
+
+/*==================================================
+                GRAPH DOT
+==================================================*/
+
+.graph-dot {
+
+    fill: #60A5FA;
+
+    animation: pulseDot 1.5s infinite;
+
+}
+
+@keyframes pulseDot {
+
+    0% {
+
+        r: 6;
+
+    }
+
+    50% {
+
+        r: 10;
+
+    }
+
+    100% {
+
+        r: 6;
+
+    }
+
+}
+
+/*==================================================
+                NOTIFICATION
+==================================================*/
+
+.notify {
+
+    width: 330px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+    padding: 18px 22px;
+
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, .08);
+
+    backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255, 255, 255, .12);
+
+    box-shadow:
+
+        0 18px 40px rgba(0, 0, 0, .22);
+
+    animation: notifyFloat 4s ease-in-out infinite;
+
+}
+
+.notify-icon {
+
+    width: 55px;
+
+    height: 55px;
+
+    border-radius: 16px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    background: linear-gradient(135deg, #2563EB, #22D3EE);
+
+    font-size: 22px;
+
+}
+
+.notify-text h4 {
+
+    font-size: 16px;
+
+    margin-bottom: 4px;
+
+}
+
+.notify-text p {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    color: rgba(255, 255, 255, .70);
+
+}
+
+@keyframes notifyFloat {
+
+    0%,
+    100% {
+
+        transform: translateY(0);
+
+    }
+
+    50% {
+
+        transform: translateY(-8px);
+
+    }
+
+}
+
+/*==================================================
+                RIGHT PANEL
+==================================================*/
+
+.right-panel {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 60px;
+
+    animation: slideRight .8s ease;
+
+}
+
+@keyframes slideRight {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateX(60px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateX(0);
+
+    }
+
+}
+
+/*==================================================
+                LOGIN FORM
+==================================================*/
+
+#loginForm {
+
+    width: 100%;
+    max-width: 420px;
+
+}
+
+.login-title {
+
+    font-size: 38px;
+
+    font-weight: 700;
+
+    margin-bottom: 10px;
+
+}
+
+.login-subtitle {
+
+    color: rgba(255, 255, 255, .65);
+
+    line-height: 1.7;
+
+    margin-bottom: 40px;
+
+}
+
+/*==================================================
+                INPUTS
+==================================================*/
+
+.input-group {
+
+    position: relative;
+
+    margin-bottom: 28px;
+
+}
+
+.input-group input {
+
+    width: 100%;
+
+    height: 60px;
+
+    border-radius: 16px;
+
+    border: 1px solid rgba(255, 255, 255, .12);
+
+    background: rgba(255, 255, 255, .05);
+
+    color: #fff;
+
+    font-size: 16px;
+
+    padding: 20px 55px 0 18px;
+
+    outline: none;
+
+    transition: .35s;
+
+}
+
+.input-group label {
+
+    position: absolute;
+
+    left: 18px;
+
+    top: 18px;
+
+    color: rgba(255, 255, 255, .55);
+
+    transition: .25s;
+
+    pointer-events: none;
+
+}
+
+.input-group input:focus {
+
+    border-color: #60A5FA;
+
+    background: rgba(255, 255, 255, .09);
+
+    box-shadow:
+
+        0 0 0 4px rgba(96, 165, 250, .18);
+
+}
+
+.input-group input:focus+label,
+
+.input-group input:not(:placeholder-shown)+label {
+
+    top: 8px;
+
+    font-size: 11px;
+
+    color: #60A5FA;
+
+}
+
+.input-group i {
+
+    position: absolute;
+
+    right: 18px;
+
+    top: 20px;
+
+    color: rgba(255, 255, 255, .6);
+
+}
+
+#togglePassword {
+
+    position: absolute;
+
+    right: 18px;
+
+    top: 20px;
+
+    cursor: pointer;
+
+}
+
+/*==================================================
+            LOGIN OPTIONS
+==================================================*/
+
+.login-options {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 30px;
+
+}
+
+.remember {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    color: rgba(255, 255, 255, .7);
+
+    font-size: 14px;
+
+}
+
+.forgot-link {
+
+    color: #60A5FA;
+
+    text-decoration: none;
+
+}
+
+.forgot-link:hover {
+
+    text-decoration: underline;
+
+}
+
+/*==================================================
+                LOGIN BUTTON
+==================================================*/
+
+.login-btn {
+
+    width: 100%;
+
+    height: 58px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    cursor: pointer;
+
+    color: #fff;
+
+    font-size: 17px;
+
+    font-weight: 600;
+
+    background:
+
+        linear-gradient(135deg,
+            #2563EB,
+            #7C3AED);
+
+    transition: .35s;
+
+    box-shadow:
+
+        0 15px 35px rgba(37, 99, 235, .30);
+
+}
+
+.login-btn:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow:
+
+        0 25px 50px rgba(37, 99, 235, .45);
+
+}
+
+.login-btn:active {
+
+    transform: scale(.98);
+
+}
+
+/*==================================================
+                DIVIDER
+==================================================*/
+
+.divider {
+
+    display: flex;
+
+    align-items: center;
+
+    margin: 28px 0;
+
+}
+
+.divider::before,
+
+.divider::after {
+
+    content: "";
+
+    flex: 1;
+
+    height: 1px;
+
+    background: rgba(255, 255, 255, .15);
+
+}
+
+.divider span {
+
+    margin: 0 15px;
+
+    color: rgba(255, 255, 255, .5);
+
+    font-size: 13px;
+
+}
+
+/*==================================================
+            GOOGLE BUTTON
+==================================================*/
+
+.google-btn {
+
+    width: 100%;
+
+    height: 56px;
+
+    border-radius: 16px;
+
+    border: 1px solid rgba(255, 255, 255, .12);
+
+    background: rgba(255, 255, 255, .05);
+
+    color: #fff;
+
+    font-size: 15px;
+
+    cursor: pointer;
+
+    transition: .3s;
+
+}
+
+.google-btn:hover {
+
+    background: rgba(255, 255, 255, .10);
+
+}
+
+.google-btn i {
+
+    margin-right: 10px;
+
+}
+
+/*==================================================
+            REGISTER
+==================================================*/
+
+.register-text {
+
+    margin-top: 30px;
+
+    text-align: center;
+
+    color: rgba(255, 255, 255, .65);
+
+}
+
+.register-text a {
+
+    color: #60A5FA;
+
+    text-decoration: none;
+
+    font-weight: 600;
+
+}
+
+/*==================================================
+                TOAST
+==================================================*/
+
+.toast {
+
+    position: fixed;
+
+    top: 30px;
+
+    right: 30px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 16px 22px;
+
+    background: rgba(16, 185, 129, .95);
+
+    color: #fff;
+
+    border-radius: 16px;
+
+    font-weight: 600;
+
+    box-shadow: 0 20px 40px rgba(0, 0, 0, .30);
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transform: translateY(-20px);
+
+    transition: .35s ease;
+
+    z-index: 9999;
+
+}
+
+.toast.show {
+
+    opacity: 1;
+
+    visibility: visible;
+
+    transform: translateY(0);
+
+}
+
+.toast i {
+
+    font-size: 20px;
+
+}
+
+/*==================================================
+            SECURITY BADGE
+==================================================*/
+
+.security-badge {
+
+    margin-top: 30px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    color: rgba(255, 255, 255, .65);
+
+    font-size: 14px;
+
+}
+
+.security-badge i {
+
+    color: #22C55E;
+
+}
+
+/*==================================================
+                SCROLLBAR
+==================================================*/
+
+::-webkit-scrollbar {
+
+    width: 8px;
+
+}
+
+::-webkit-scrollbar-thumb {
+
+    background: #2563EB;
+
+    border-radius: 20px;
+
+}
+
+::-webkit-scrollbar-track {
+
+    background: #08111f;
+
+}
+
+/*==================================================
+            SELECTION
+==================================================*/
+
+::selection {
+
+    background: #2563EB;
+
+    color: #fff;
+
+}
+
+/*==================================================
+            RESPONSIVE
+==================================================*/
+
+@media(max-width:1200px) {
+
+    body {
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .login-container {
+        grid-template-columns: 1fr;
+        height: auto;
+        margin: 30px auto;
+        max-width: 580px;
+    }
+
+    .left-panel {
+        padding: 40px;
+    }
+
+    .right-panel {
+        padding: 40px;
+    }
+
+    .bank-card {
+        width: 100%;
+        max-width: 390px;
+    }
+
+    .graph-card {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .notify {
+        width: 100%;
+        max-width: 340px;
+    }
+
+}
+
+@media(max-width:768px) {
+
+    body {
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .login-container {
+        width: 94%;
+        margin: 20px auto 40px;
+        border-radius: 24px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .left-panel {
+        display: none;
+        /* Hide heavy decorative collage on mobile phones so login/signup is immediate and fast */
+    }
+
+.left-panel h1 {
+
+    font-size: 40px;
+
+}
+
+.left-panel p {
+
+    font-size: 16px;
+
+    margin: 20px auto 40px;
+
+}
+
+.bank-card {
+
+    width: 100%;
+
+    height: 220px;
+
+}
+
+.bank-card .chip {
+
+    top: 20px;
+
+    left: 22px;
+
+    width: 48px;
+
+    height: 34px;
+
+}
+
+.bank-card .brand {
+
+    top: 20px;
+
+    right: 22px;
+
+    font-size: 22px;
+
+}
+
+.bank-card .wireless {
+
+    top: 22px;
+
+    right: 120px;
+
+    font-size: 18px;
+
+}
+
+.bank-card .amount {
+
+    top: 75px;
+
+    left: 22px;
+
+    font-size: 28px;
+
+}
+
+.bank-card .number {
+
+    top: 118px;
+
+    left: 22px;
+
+    font-size: 14px;
+
+    letter-spacing: 2px;
+
+}
+
+.bank-card .holder {
+
+    left: 22px;
+
+    bottom: 20px;
+
+    gap: 25px;
+
+}
+
+.bank-card .mastercard {
+
+    right: 22px;
+
+    bottom: 20px;
+
+}
+
+.graph-card {
+
+    width: 100%;
+
+}
+
+.notify {
+
+    width: 100%;
+
+}
+
+.right-panel {
+
+    padding: 35px;
+
+}
+
+.login-title {
+
+    font-size: 30px;
+
+    text-align: center;
+
+}
+
+.login-subtitle {
+
+    text-align: center;
+
+}
+
+}
+
+@media(max-width:480px) {
+
+    .left-panel {
+
+        padding: 25px;
+
+    }
+
+    .right-panel {
+
+        padding: 25px;
+
+    }
+
+    .login-title {
+
+        font-size: 26px;
+
+    }
+
+    .input-group input {
+
+        height: 56px;
+
+    }
+
+    .login-btn {
+
+        height: 54px;
+
+    }
+
+    .google-btn {
+
+        height: 54px;
+
+    }
+
+    .bank-card {
+
+        height: 210px;
+
+        padding: 22px;
+
+    }
+
+    .bank-card .amount {
+
+        top: 72px;
+
+        left: 20px;
+
+        font-size: 26px;
+
+    }
+
+    .bank-card .number {
+
+        top: 110px;
+
+        left: 20px;
+
+        font-size: 13px;
+
+        letter-spacing: 1.5px;
+
+    }
+
+    .bank-card .holder {
+
+        left: 20px;
+
+        bottom: 18px;
+
+        gap: 20px;
+
+    }
+
+    .bank-card .mastercard {
+
+        right: 20px;
+
+        bottom: 18px;
+
+    }
+
+}
+
+/*==================================================
+            SMOOTH HOVER
+==================================================*/
+
+.bank-card,
+.graph-card,
+.notify,
+.login-btn,
+.google-btn {
+
+    transition:
+
+        transform .35s ease,
+
+        box-shadow .35s ease,
+
+        background .35s ease;
+
+}
+
+/*==================================================
+            FADE IN
+==================================================*/
+
+@keyframes fadeUp {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(40px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+.bank-card {
+
+    animation: fadeUp .8s ease both;
+
+}
+
+.graph-card {
+
+    animation: fadeUp 1s ease both;
+
+}
+
+.notify {
+
+    animation: fadeUp 1.2s ease both;
+
+}
+
+/*==================================================
+            CARDS COLLAGE 3D LAYERING
+==================================================*/
+
+.cards-collage {
+    position: relative;
+    width: 100%;
+    height: 480px;
+    margin-top: 15px;
+    perspective: 1500px;
+}
+
+.cards-collage .bank-card {
+    position: absolute;
+    left: 20px;
+    top: 70px;
+    z-index: 10;
+    transform: rotateY(-6deg) rotateX(6deg) rotateZ(-3deg) translateZ(30px);
+    margin-bottom: 0;
+}
+
+.cards-collage .graph-card {
+    position: absolute;
+    right: 0px;
+    top: 10px;
+    z-index: 5;
+    transform: rotateY(8deg) rotateX(4deg) rotateZ(4deg) scale(0.95);
+    margin-bottom: 0;
+    opacity: 0.9;
+}
+
+.cards-collage .notify {
+    position: absolute;
+    left: 50px;
+    bottom: 20px;
+    z-index: 15;
+    transform: rotateZ(-1deg) translateZ(50px) scale(0.95);
+    margin-bottom: 0;
+}
+
+/* Flex layout centering for Google button */
+.google-btn {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Responsive Collage Resets */
+@media(max-width: 1200px) {
+    .cards-collage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        height: auto;
+        margin-top: 25px;
+        perspective: none;
+    }
+
+    .cards-collage .bank-card,
+    .cards-collage .graph-card,
+    .cards-collage .notify {
+        position: static !important;
+        transform: none !important;
+        opacity: 1 !important;
+        margin-bottom: 0 !important;
+        width: 100% !important;
+    }
+}
+
+@media(max-width: 768px) {
+
+    .cards-collage .graph-card,
+    .cards-collage .notify {
+        display: none !important;
+    }
+
+    .cards-collage {
+        margin-top: 15px;
+        gap: 0;
+    }
+}

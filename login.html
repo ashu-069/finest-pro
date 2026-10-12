@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FinNest | Secure Login</title>
+
+    <link rel="stylesheet" href="css/auth.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- EmailJS SDK (for password-reset emails) -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+</head>
+
+<body>
+
+    <div class="cursor-glow"></div>
+
+    <div class="background">
+
+        <div class="aurora aurora1"></div>
+        <div class="aurora aurora2"></div>
+        <div class="aurora aurora3"></div>
+
+        <div class="grid-overlay"></div>
+
+    </div>
+
+    <div class="login-container">
+
+        <div class="left-panel">
+
+            <div class="particles">
+
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+
+            </div>
+
+            <h1>
+
+                Welcome to
+
+                <span>FinNest</span>
+
+            </h1>
+
+            <p>
+
+                Your smart finance companion.
+
+                Invest smarter.
+
+                Save better.
+
+                Grow faster.
+
+            </p>
+
+            <div class="cards-collage">
+
+                <div class="bank-card">
+
+                    <div class="card-bg"></div>
+
+                    <div class="shine"></div>
+
+                    <div class="chip"></div>
+
+                    <div class="wireless">
+
+                        <i class="fa-solid fa-wifi"></i>
+
+                    </div>
+
+                    <div class="brand">
+
+                        FinNest
+
+                    </div>
+
+                    <div class="amount">
+
+                        <span id="balanceCounter">
+
+                            124500
+
+                        </span>
+
+                    </div>
+
+                    <div class="number">
+
+                        4532 •••• •••• 2408
+
+                    </div>
+
+                    <div class="holder">
+
+                        <div>
+
+                            <small>Card Holder</small>
+
+                            <h4 id="cardHolderName">Ashutosh Pandey</h4>
+
+                        </div>
+
+                        <div>
+
+                            <small>Expires</small>
+
+                            <h4>12 / 29</h4>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mastercard">
+
+                        <span></span>
+
+                        <span></span>
+
+                    </div>
+
+                </div>
+
+                <div class="graph-card">
+
+                    <div class="graph-header">
+
+                        <span>Portfolio Growth</span>
+
+                        <span class="graph-value">
+
+                            +18.4%
+
+                        </span>
+
+                    </div>
+
+                    <svg class="line-chart" viewBox="0 0 400 140">
+
+                        <path class="chart-path" d="M20 110
+C60 95,
+80 90,
+110 75
+S180 55,
+210 65
+S290 45,
+320 30
+S360 20,
+390 15" />
+
+                        <circle class="graph-dot" cx="390" cy="15" r="6" />
+
+                    </svg>
+
+                </div>
+
+                <div class="notify">
+
+                    <div class="notify-icon">
+
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+
+                    </div>
+
+                    <div class="notify-text">
+
+                        <h4>
+
+                            Investment Added
+
+                        </h4>
+
+                        <p>
+
+                            + ₹25,000 • Just now
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT PANEL STARTS HERE -->
+        <div class="right-panel">
+            <form id="loginForm" autocomplete="off">
+
+                <h2 class="login-title">
+                    Welcome Back
+                </h2>
+
+                <p class="login-subtitle">
+                    Sign in to continue your journey with
+                    <strong>FinNest</strong>
+                </p>
+
+                <!-- Email -->
+
+                <div class="input-group">
+
+                    <input type="email" id="email" name="email" placeholder=" " required>
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <i class="fa-solid fa-envelope"></i>
+
+                </div>
+
+                <!-- Password -->
+
+                <div class="input-group">
+
+                    <input type="password" id="password" name="password" placeholder=" " required>
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <span id="togglePassword">
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </span>
+
+                </div>
+
+                <div class="login-options">
+
+                    <label class="remember">
+
+                        <input type="checkbox" id="remember">
+
+                        <span>Remember me</span>
+
+                    </label>
+
+                    <a href="#" class="forgot-link" id="forgotPasswordLink">
+
+                        Forgot Password?
+
+                    </a>
+
+                </div>
+
+                <!-- Form Error Message -->
+                <div id="loginError" style="
+        display:none;
+        background:rgba(248,113,113,0.12);
+        border:1px solid rgba(248,113,113,0.4);
+        border-radius:12px;
+        color:#fca5a5;
+        padding:12px 16px;
+        font-size:13px;
+        margin-bottom:14px;
+        display:none;
+        align-items:center;
+        gap:8px;
+    ">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="loginErrorMsg">Invalid credentials</span>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginSubmitBtn">
+                    <span>Login Securely</span>
+                </button>
+
+                <button type="button" id="demoLoginBtn" style="
+                    background: rgba(96,165,250,0.12);
+                    border: 1px solid rgba(96,165,250,0.35);
+                    color: #93C5FD;
+                    border-radius: 14px;
+                    padding: 13px;
+                    width: 100%;
+                    font-size: 14px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    margin-top: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    transition: 0.2s;
+                " onmouseover="this.style.background='rgba(96,165,250,0.22)';this.style.color='#fff';" onmouseout="this.style.background='rgba(96,165,250,0.12)';this.style.color='#93C5FD';">
+                    <i class="fa-solid fa-bolt" style="color:#60A5FA;"></i>
+                    Instant Demo Login (Demo Account)
+                </button>
+
+                <div class="divider">
+
+                    <span>
+
+                        OR
+
+                    </span>
+
+                </div>
+
+                <button type="button" class="google-btn" id="googleLoginBtn">
+
+                    <i class="fa-brands fa-google"></i>
+
+                    Continue with Google
+
+                </button>
+
+                <p class="register-text">
+
+                    Don't have an account?
+
+                    <a href="register.html">
+
+                        Create Account
+
+                    </a>
+
+                </p>
+
+            </form>
+            <!-- Success Toast -->
+
+            <div class="toast" id="loginToast">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                <span>
+
+                    Login Successful
+
+                </span>
+
+            </div>
+
+        </div>
+        <!-- END RIGHT PANEL -->
+
+    </div>
+    <!-- END LOGIN CONTAINER -->
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal"
+        style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.65); backdrop-filter:blur(6px); justify-content:center; align-items:center;">
+        <div
+            style="background:linear-gradient(135deg,#0d1f3c,#0a1628); border:1px solid rgba(96,165,250,0.2); border-radius:24px; padding:40px; width:100%; max-width:460px; margin:20px; position:relative; font-family:'Poppins',sans-serif;">
+
+            <button id="closeForgotModal"
+                style="position:absolute; top:18px; right:20px; background:none; border:none; color:rgba(255,255,255,0.5); font-size:22px; cursor:pointer; line-height:1;">&times;</button>
+
+            <!-- Icon -->
+            <div
+                style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,rgba(37,99,235,0.2),rgba(124,58,237,0.2)); border:1px solid rgba(96,165,250,0.3); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:26px; color:#60A5FA;">
+                <i class="fa-solid fa-paper-plane"></i>
+            </div>
+
+            <h3 style="font-size:22px; margin-bottom:8px; color:#fff; text-align:center; font-weight:700;">Forgot
+                Password?</h3>
+            <p
+                style="font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:28px; text-align:center; line-height:1.6;">
+                No worries! Enter your registered email and we'll send a secure reset link straight to your Gmail inbox.
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:14px;">
+                <div style="position:relative;">
+                    <i class="fa-solid fa-envelope"
+                        style="position:absolute; left:16px; top:50%; transform:translateY(-50%); color:rgba(255,255,255,0.3); font-size:14px;"></i>
+                    <input type="email" id="resetEmail" placeholder="yourname@gmail.com"
+                        style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:12px; color:white; padding:14px 18px 14px 44px; font-size:14px; font-family:'Poppins',sans-serif; outline:none; width:100%; box-sizing:border-box; transition:border-color 0.2s, box-shadow 0.2s;"
+                        onfocus="this.style.borderColor='rgba(96,165,250,0.6)'; this.style.boxShadow='0 0 0 3px rgba(96,165,250,0.12)';"
+                        onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.boxShadow='none';">
+                </div>
+                <button id="sendResetBtn"
+                    style="background:linear-gradient(135deg,#2563EB,#7C3AED); border:none; border-radius:12px; color:white; font-weight:700; font-size:15px; padding:15px; cursor:pointer; font-family:'Poppins',sans-serif; transition:opacity 0.2s, transform 0.15s; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 8px 24px rgba(37,99,235,0.35);"
+                    onmouseover="this.style.opacity='0.9'; this.style.transform='translateY(-1px)';"
+                    onmouseout="this.style.opacity='1'; this.style.transform='translateY(0)';">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span id="sendResetBtnText">Send Reset Link</span>
+                </button>
+            </div>
+
+            <div id="resetFeedback"
+                style="margin-top:18px; font-size:13px; display:none; align-items:center; gap:10px; padding:13px 16px; border-radius:12px;">
+            </div>
+
+            <p style="font-size:11px; color:rgba(255,255,255,0.2); text-align:center; margin-top:22px;">
+                <i class="fa-solid fa-shield-halved" style="margin-right:5px; color:rgba(96,165,250,0.4);"></i>
+                Link expires in 1 hour &bull; Check spam if not received
+            </p>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinNest | Smart Personal Finance Manager</title>
+    <meta name="description" content="FinNest - AI Powered Personal Finance Tracker and Budget Planner">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+
+    <div class="cursor-glow"></div>
+
+    <!-- ================= BACKGROUND ================= -->
+    <div class="bg-wrapper">
+        <div class="aurora aurora1"></div>
+        <div class="aurora aurora2"></div>
+        <div class="aurora aurora3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
+        <div class="logo">
+            <span>Fin</span>Nest.
+        </div>
+        <nav>
+            <ul class="nav-links" id="landingNavLinks">
+                <li><a href="#" class="active">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#ai">AI</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </nav>
+        <div class="nav-actions">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="register.html" class="start-btn">Get Started</a>
+            <button class="landing-nav-toggle" id="landingNavToggle" aria-label="Toggle navigation menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+        <div class="hero-left">
+            <!-- Premium Badge -->
+            <div class="hero-badge">
+                <i class="fa-solid fa-sparkles"></i>
+                AI Powered Personal Finance
+            </div>
+
+            <!-- Main Heading -->
+            <h1>
+                Smarter Finance.<br>
+                <span>Powered by AI.</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p>
+                Track expenses, monitor investments, plan budgets,
+                and receive intelligent financial insights — all in one
+                beautifully designed platform.
+            </p>
+
+            <!-- Buttons -->
+            <div class="hero-buttons">
+                <a href="register.html" class="primary-btn">
+                    Get Started
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="#" class="secondary-btn" id="watchDemoBtn">
+                    <i class="fa-solid fa-circle-play"></i>
+                    Watch Demo
+                </a>
+            </div>
+
+            <!-- Statistics -->
+            <div class="hero-stats">
+                <div class="stat">
+                    <h2>100%</h2>
+                    <span>Local &amp; Private</span>
+                </div>
+                <div class="stat">
+                    <h2>5+</h2>
+                    <span>Budget Categories</span>
+                </div>
+                <div class="stat">
+                    <h2>0</h2>
+                    <span>Server Tracking</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- HERO RIGHT -->
+        <div class="hero-right">
+            <div class="dashboard-preview">
+                <!-- Total Balance Card -->
+                <div class="dashboard-card balance-card">
+                    <div class="card-top">
+                        <span>Total Balance</span>
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <h2 id="balanceCounter">₹1,24,500</h2>
+                    <p class="growth positive">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                        +18.4% This Month
+                    </p>
+                </div>
+
+                <!-- Portfolio Card -->
+                <div class="dashboard-card chart-card">
+                    <div class="card-top">
+                        <span>Portfolio Growth</span>
+                        <span class="profit">+18%</span>
+                    </div>
+                    <svg class="hero-chart" viewBox="0 0 420 170">
+                        <defs>
+                            <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#60A5FA" />
+                                <stop offset="100%" stop-color="#22D3EE" />
+                            </linearGradient>
+                            <linearGradient id="fillGradient" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.35" />
+                                <stop offset="100%" stop-color="#60A5FA" stop-opacity="0" />
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#fillGradient)"
+                            d="M20 140 C60 120 90 118 120 95 S190 75 220 90 S290 65 330 45 S380 30 400 25 L400 170 L20 170 Z" />
+                        <path class="hero-chart-line" stroke="url(#lineGradient)" fill="none" stroke-width="5"
+                            stroke-linecap="round" stroke-linejoin="round"
+                            d="M20 140 C60 120 90 118 120 95 S190 75 220 90 S290 65 330 45 S380 30 400 25" />
+                        <circle class="chart-dot" cx="400" cy="25" r="6" fill="#22D3EE" />
+                    </svg>
+                </div>
+
+                <!-- Income -->
+                <div class="dashboard-card income-card">
+                    <i class="fa-solid fa-circle-arrow-up"></i>
+                    <div>
+                        <small>Income</small>
+                        <h3>₹82,500</h3>
+                    </div>
+                </div>
+
+                <!-- Expense -->
+                <div class="dashboard-card expense-card">
+                    <i class="fa-solid fa-circle-arrow-down"></i>
+                    <div>
+                        <small>Expenses</small>
+                        <h3>₹28,000</h3>
+                    </div>
+                </div>
+
+                <!-- Savings Goal -->
+                <div class="dashboard-card savings-card">
+                    <div class="card-top">
+                        <span>Savings Goal</span>
+                        <span>72%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <small>₹72,000 of ₹1,00,000</small>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="dashboard-card transaction-card">
+                    <div class="card-top">
+                        <span>Recent Transactions</span>
+                        <a href="dashboard.html" style="color:#60A5FA;font-size:12px;font-weight:600;">View All</a>
+                    </div>
+                    <ul>
+                        <li>
+                            <i class="fa-brands fa-amazon"></i>
+                            <span>Amazon</span>
+                            <strong>-₹1,450</strong>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-film"></i>
+                            <span>Netflix</span>
+                            <strong>-₹649</strong>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-building-columns"></i>
+                            <span>Salary</span>
+                            <strong class="positive">+₹45,000</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <span class="section-tag">Why FinNest?</span>
+            <h2>Everything You Need To Manage Your Money Smarter</h2>
+            <p>Powerful AI-driven finance tools designed for students, professionals, and investors.</p>
+        </div>
+
+        <div class="bento-grid">
+            <!-- AI CARD -->
+            <div class="bento-card ai-card">
+                <span class="mini-tag">AI Assistant</span>
+                <h3>Smart AI Insights</h3>
+                <p>FinNest analyzes your spending habits and recommends smarter financial decisions.</p>
+                <div class="ai-box">
+                    <div>
+                        <small>Potential Savings</small>
+                        <h2>₹4,200</h2>
+                    </div>
+                    <button>View Report</button>
+                </div>
+            </div>
+
+            <!-- EXPENSE -->
+            <div class="bento-card expense-card">
+                <h3>Expense Tracking</h3>
+                <p>Monthly Spending</p>
+                <div class="bars">
+                    <div class="bar food">
+                        <span>Food</span>
+                    </div>
+                    <div class="bar shopping">
+                        <span>Shopping</span>
+                    </div>
+                    <div class="bar bills">
+                        <span>Bills</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INVESTMENT -->
+            <div class="bento-card invest-card">
+                <i class="fa-solid fa-chart-line"></i>
+                <h2>+18.4%</h2>
+                <p>Portfolio Growth</p>
+            </div>
+
+            <!-- BUDGET -->
+            <div class="bento-card budget-card">
+                <i class="fa-solid fa-bullseye"></i>
+                <h2>72%</h2>
+                <p>Budget Completed</p>
+            </div>
+
+            <!-- SECURITY -->
+            <div class="bento-card security-card">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h3>Local-First</h3>
+                <p>Browser Storage</p>
+            </div>
+
+            <!-- REPORT -->
+            <div class="bento-card report-card">
+                <i class="fa-solid fa-file-chart-column"></i>
+                <h3>Monthly Report</h3>
+                <p>Interactive Analytics</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= AI SECTION ================= -->
+    <section class="ai-section" id="ai">
+        <div class="ai-left">
+            <div class="ai-chat-mock">
+                <div class="chat-msg user">
+                    <i class="fa-solid fa-user"></i>
+                    <div>How can I optimize my budget this month?</div>
+                </div>
+                <div class="chat-msg ai">
+                    <i class="fa-solid fa-robot"></i>
+                    <div>Based on your bills, you spent 25% more on electricity than last month. Unplugging idle
+                        appliances could save you approximately ₹850.</div>
+                </div>
+                <div class="chat-msg user">
+                    <i class="fa-solid fa-user"></i>
+                    <div>Can I afford a ₹15,000 gadget now?</div>
+                </div>
+                <div class="chat-msg ai">
+                    <i class="fa-solid fa-robot"></i>
+                    <div>I suggest waiting 10 days. Your recurring salary is scheduled for July 25, which will prevent
+                        cash-flow constraints.</div>
+                </div>
+            </div>
+        </div>
+        <div class="ai-right">
+            <h2>Meet Your Personal<br><span>AI Financial Advisor</span></h2>
+            <p>Get instant answers to complex budgeting questions, receive automated notifications when bills spike, and
+                plan investments based on visual models.</p>
+            <ul class="ai-features">
+                <li><i class="fa-solid fa-circle-check"></i> Real-time expense categorization</li>
+                <li><i class="fa-solid fa-circle-check"></i> Automated budget recommendations</li>
+                <li><i class="fa-solid fa-circle-check"></i> Intelligent cash-flow alerts</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ================= PRICING ================= -->
+    <section class="pricing" id="pricing">
+        <div class="section-header">
+            <span class="section-tag">Flexible Pricing</span>
+            <h2>Choose The Perfect Plan For Your Wealth Journey</h2>
+            <p>Unlock features to suit your needs, whether you are starting out or growing portfolio size.</p>
+        </div>
+        <div class="pricing-grid">
+            <!-- Basic -->
+            <div class="pricing-card">
+                <h3>Basic</h3>
+                <div class="price">₹0<span>/month</span></div>
+                <ul class="pricing-features">
+                    <li>Manual expense entries</li>
+                    <li>Single account sync</li>
+                    <li>Standard reports</li>
+                    <li>Basic email support</li>
+                </ul>
+                <a href="register.html" class="pricing-btn">Start Free</a>
+            </div>
+            <!-- Pro -->
+            <div class="pricing-card premium">
+                <h3>Pro</h3>
+                <div class="price">₹299<span>/month</span></div>
+                <ul class="pricing-features">
+                    <li>Automated categorization</li>
+                    <li>Unlimited accounts</li>
+                    <li>Advanced AI suggestions</li>
+                    <li>Interactive reports</li>
+                    <li>Priority support</li>
+                </ul>
+                <a href="register.html" class="pricing-btn">Get Pro</a>
+            </div>
+            <!-- Enterprise -->
+            <div class="pricing-card">
+                <h3>Premium</h3>
+                <div class="price">₹599<span>/month</span></div>
+                <ul class="pricing-features">
+                    <li>Everything in Pro</li>
+                    <li>Wealth Advisory sessions</li>
+                    <li>Tax reporting tools</li>
+                    <li>Dedicated support manager</li>
+                </ul>
+                <a href="register.html" class="pricing-btn">Get Premium</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="about" id="about">
+        <div class="about-left">
+            <h2>Clean. Transparent.<br><span>Built for Your Learning.</span></h2>
+            <p>FinNest is a personal finance tracker demo built to explore modern frontend patterns, client-side budgeting state, and interactive visual analytics. All data stays strictly in your browser.</p>
+            <div class="about-grid">
+                <div class="about-card">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <h4>Privacy First</h4>
+                    <p>Your data stays completely in your browser localStorage without server tracking.</p>
+                </div>
+                <div class="about-card">
+                    <i class="fa-solid fa-bolt"></i>
+                    <h4>Hyper Fast</h4>
+                    <p>Experience latency-free updates and fluid transaction charts.</p>
+                </div>
+            </div>
+        </div>
+        <div class="about-right">
+            <div class="dashboard-card"
+                style="padding: 40px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 28px;">
+                <h3 style="margin-bottom: 25px;"><i class="fa-solid fa-code"
+                        style="color:#60A5FA; margin-right:10px;"></i>FinNest Tech Stack</h3>
+                <div style="display:grid; gap: 20px;">
+                    <div
+                        style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:12px;">
+                        <span>Frontend Stack</span>
+                        <strong>HTML5 &bull; CSS3 &bull; JS</strong>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:12px;">
+                        <span>Data Storage</span>
+                        <strong>Browser LocalStorage</strong>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:12px;">
+                        <span>Visualizations</span>
+                        <strong>Chart.js Powered</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-info">
+                <div class="logo" style="font-size:28px;">
+                    <span>Fin</span>Nest.
+                </div>
+                <p>Empowering you to make smarter financial choices through aesthetic interfaces and intelligent AI
+                    advisories.</p>
+                <div class="social-links">
+                    <a href="https://twitter.com" target="_blank" rel="noopener"><i
+                            class="fa-brands fa-x-twitter"></i></a>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener"><i
+                            class="fa-brands fa-linkedin-in"></i></a>
+                    <a href="https://github.com" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#ai">AI Insights</a></li>
+                    <li><a href="#pricing">Pricing Plans</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#" id="linkSecurityAudit">Security Note</a></li>
+                    <li><a href="#" id="linkCareers">Careers</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#" id="linkPrivacyPolicy">Privacy Policy</a></li>
+                    <li><a href="#" id="linkTerms">Terms of Use</a></li>
+                    <li><a href="#" id="linkGDPR">GDPR Consent</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 FinNest &bull; Demo Project Built for Learning</p>
+            <div class="footer-bottom-links">
+                <a href="#" id="linkPrivacy2">Privacy</a>
+                <a href="#" id="linkTerms2">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+
+    <!-- ============ WATCH DEMO MODAL ============ -->
+    <div id="demoModal"
+        style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);justify-content:center;align-items:center;">
+        <div
+            style="background:linear-gradient(135deg,#0d1f3c,#0a1628);border:1px solid rgba(96,165,250,0.2);border-radius:28px;padding:40px;width:100%;max-width:680px;margin:20px;position:relative;">
+            <button id="closeDemoModal"
+                style="position:absolute;top:16px;right:20px;background:none;border:none;color:rgba(255,255,255,0.5);font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                <div
+                    style="width:36px;height:36px;background:linear-gradient(135deg,#2563EB,#7C3AED);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="fa-solid fa-circle-play" style="color:white;font-size:16px;"></i>
+                </div>
+                <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;color:white;">FinNest — Feature
+                    Walkthrough</h3>
+            </div>
+            <p style="color:rgba(255,255,255,0.55);font-size:14px;margin-bottom:28px;">Here's a quick tour of what
+                FinNest can do for your finances.</p>
+            <div style="display:grid;gap:14px;">
+                <div
+                    style="display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);padding:16px;border-radius:14px;">
+                    <div
+                        style="width:38px;height:38px;background:rgba(96,165,250,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-chart-pie" style="color:#60A5FA;"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:15px;margin-bottom:4px;">📊 Live
+                            Dashboard</h4>
+                        <p style="font-size:13px;color:rgba(255,255,255,0.5);">Real-time income, expense and balance
+                            tracking with animated charts.</p>
+                    </div>
+                </div>
+                <div
+                    style="display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);padding:16px;border-radius:14px;">
+                    <div
+                        style="width:38px;height:38px;background:rgba(124,58,237,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-robot" style="color:#A78BFA;"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:15px;margin-bottom:4px;">🤖 AI
+                            Financial Advisor</h4>
+                        <p style="font-size:13px;color:rgba(255,255,255,0.5);">Ask anything about your spending, budget
+                            forecasts or savings goals.</p>
+                    </div>
+                </div>
+                <div
+                    style="display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);padding:16px;border-radius:14px;">
+                    <div
+                        style="width:38px;height:38px;background:rgba(34,197,94,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-bullseye" style="color:#22C55E;"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-family:'Space Grotesk',sans-serif;font-size:15px;margin-bottom:4px;">🎯 Smart
+                            Budgets</h4>
+                        <p style="font-size:13px;color:rgba(255,255,255,0.5);">Set custom category limits and get warned
+                            before you overspend.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="register.html"
+                style="display:block;margin-top:28px;background:linear-gradient(135deg,#2563EB,#7C3AED);border:none;border-radius:14px;color:white;font-weight:700;font-size:15px;padding:16px;text-align:center;font-family:'Space Grotesk',sans-serif;transition:0.3s;">🚀
+                Start for Free — No Credit Card</a>
+        </div>
+    </div>
+
+    <!-- ============ GENERIC INFO MODAL ============ -->
+    <div id="infoModal"
+        style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);justify-content:center;align-items:center;">
+        <div
+            style="background:linear-gradient(135deg,#0d1f3c,#0a1628);border:1px solid rgba(96,165,250,0.2);border-radius:28px;padding:40px;width:100%;max-width:560px;margin:20px;position:relative;max-height:80vh;overflow-y:auto;">
+            <button id="closeInfoModal"
+                style="position:absolute;top:16px;right:20px;background:none;border:none;color:rgba(255,255,255,0.5);font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+            <h3 id="infoModalTitle"
+                style="font-family:'Space Grotesk',sans-serif;font-size:22px;color:white;margin-bottom:16px;"></h3>
+            <div id="infoModalBody" style="font-size:14px;color:rgba(255,255,255,0.65);line-height:1.8;"></div>
+        </div>
+    </div>
+
+</body>
+
+</html>

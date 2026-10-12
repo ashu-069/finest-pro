@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Secrets & Environment Files
+.env
+.env.*
+!.env.example
+
+# Test outputs
+coverage/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Cache
+.cache/
