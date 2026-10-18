@@ -59,9 +59,14 @@ app.use(cors({
             return callback(null, true);
         }
 
-        // Allow configured frontend origin or Netlify domains (*.netlify.app)
-        const isNetlify = /\.netlify\.app$/.test(new URL(origin).hostname);
-        if (allowedOrigins.includes(origin) || isNetlify) {
+        // Allow configured frontend origin or popular cloud deployment domains (*.netlify.app, *.vercel.app, *.onrender.com, etc.)
+        let hostname = "";
+        try {
+            hostname = new URL(origin).hostname;
+        } catch (_) {}
+
+        const isAllowedCloudDomain = /\.(netlify\.app|vercel\.app|onrender\.com|railway\.app|koyeb\.app|github\.io)$/.test(hostname);
+        if (allowedOrigins.includes(origin) || isAllowedCloudDomain) {
             return callback(null, true);
         }
 
@@ -118,6 +123,18 @@ app.get("/api/health", (req, res) => {
         database: states[dbState] || "unknown",
         timestamp: new Date().toISOString()
     });
+});
+
+// Ensure database connection for serverless invocations (e.g. Vercel)
+app.use(async (req, res, next) => {
+    if (mongoose.connection.readyState === 0 && process.env.MONGO_URI) {
+        try {
+            await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+        } catch (e) {
+            console.warn("⚠️ [Serverless] Database connection attempt:", e.message);
+        }
+    }
+    next();
 });
 
 // ==========================================
@@ -223,8 +240,8 @@ async function startServer() {
     process.on("SIGTERM", shutdown);
 }
 
-// Only auto-connect and listen when running the server directly (not during Jest test runner)
-if (process.env.NODE_ENV !== "test") {
+// Only auto-connect and listen when running directly as a standalone server (not in tests or Vercel serverless)
+if (process.env.NODE_ENV !== "test" && !process.env.VERCEL) {
     startServer();
 }
 
