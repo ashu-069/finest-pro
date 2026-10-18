@@ -1,29 +1,20 @@
-# =========================================================
-#       FinNest - Render Web Service Blueprint (render.yaml)
-# =========================================================
-
 services:
   - type: web
-    name: finnest-backend
-    runtime: node
+    name: finnest-finance-app
+    env: node
     plan: free
-    region: oregon # or ohio, frankfurt, singapore
-    rootDir: backend
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 10000
-      - key: JWT_EXPIRES_IN
-        value: 7d
-      # Secrets configured securely via Render dashboard (never committed to git)
-      - key: MONGO_URI
-        sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: FRONTEND_URL
-        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Optionally add your MongoDB Atlas URI in the Render dashboard:
+      # - key: MONGO_URI
+      #   value: mongodb+srv://...

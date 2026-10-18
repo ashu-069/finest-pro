@@ -12,9 +12,12 @@
  */
 
 require("dotenv").config();
+const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+
+const frontendPath = path.join(__dirname, "..");
 
 // Import route modules
 const authRoutes = require("./routes/auth");
@@ -83,16 +86,20 @@ app.use((req, res, next) => {
 });
 
 // ==========================================
-// 2. Health Check & Root Endpoints
+// 2. Static Frontend & Health Check Endpoints
 // ==========================================
 
-app.get("/", (req, res) => {
+// Serve static frontend assets (index.html, dashboard.html, css, js, assets)
+app.use(express.static(frontendPath));
+
+app.get("/api", (req, res) => {
     res.json({
         success: true,
         project: "FinNest Personal Finance API",
         version: "1.0.0",
         message: "API server is up and healthy. See /api/health for database status.",
         endpoints: {
+            health: "/api/health",
             auth: "/api/auth",
             transactions: "/api/transactions",
             budgets: "/api/budgets",
@@ -127,10 +134,13 @@ app.use("/api/savings-goal", savingsGoalRoutes);
 // ==========================================
 
 app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        error: `Endpoint not found: ${req.method} ${req.originalUrl}`
-    });
+    if (req.originalUrl.startsWith("/api")) {
+        return res.status(404).json({
+            success: false,
+            error: `API endpoint not found: ${req.method} ${req.originalUrl}`
+        });
+    }
+    res.status(404).sendFile(path.join(frontendPath, "index.html"));
 });
 
 // ==========================================

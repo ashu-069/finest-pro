@@ -1,0 +1,21 @@
+{
+  "name": "finnest-app",
+  "version": "1.0.0",
+  "description": "FinNest - AI-Powered Personal Finance & Wealth Management Tracker",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "cd backend && npm run dev",
+    "test": "cd backend && npm test",
+    "postinstall": "cd backend && npm install"
+  },
+  "keywords": [
+    "personal-finance",
+    "wealth-tracker",
+    "express",
+    "mongodb",
+    "ai-advisor"
+  ],
+  "author": "Ashutosh Pandey",
+  "license": "ISC"
+}

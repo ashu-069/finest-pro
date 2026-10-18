@@ -2,10 +2,52 @@
 //                  FINNEST DASHBOARD CORE LOGIC
 // =========================================================
 
-// API Base URL - allows switching between localhost and production
-var API_BASE_URL = (typeof window !== "undefined" && window.API_BASE_URL) || "http://localhost:5000/api";
+// API Base URL - auto-resolves for both local split development and single-origin cloud deployment
+var API_BASE_URL = (typeof window !== "undefined" && window.API_BASE_URL) || (
+    typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && window.location.port !== "5000"
+        ? "http://localhost:5000/api"
+        : (typeof window !== "undefined" ? `${window.location.origin}/api` : "http://localhost:5000/api")
+);
 
 document.addEventListener("DOMContentLoaded", () => {
+
+    // Immediate, standalone database health check (runs before auth & regularly)
+    async function checkBackendHealth() {
+        const dbText = document.getElementById("dbStatusText");
+        const dbPill = document.getElementById("dbStatusPill");
+        try {
+            const res = await fetch(`${API_BASE_URL}/health`);
+            if (!res.ok) throw new Error("Health check returned HTTP " + res.status);
+            const data = await res.json();
+            if (data && data.database === "connected") {
+                if (dbText) dbText.innerText = "MongoDB Live";
+                if (dbPill) {
+                    dbPill.className = "db-status-pill connected";
+                    dbPill.title = "Connected to Live MongoDB Database";
+                }
+            } else if (data && data.status === "ok") {
+                if (dbText) dbText.innerText = "In-Memory DB";
+                if (dbPill) {
+                    dbPill.className = "db-status-pill in-memory";
+                    dbPill.title = "Operating on Fast In-Memory Database";
+                }
+            } else {
+                if (dbText) dbText.innerText = "Offline Mode";
+                if (dbPill) {
+                    dbPill.className = "db-status-pill offline";
+                    dbPill.title = "Backend Database Offline";
+                }
+            }
+        } catch (err) {
+            if (dbText) dbText.innerText = "Offline Mode";
+            if (dbPill) {
+                dbPill.className = "db-status-pill offline";
+                dbPill.title = "Backend unreachable at " + API_BASE_URL;
+            }
+        }
+    }
+    checkBackendHealth();
+    setInterval(checkBackendHealth, 20000);
 
     // 1. Session check — Verify JWT token exists in localStorage
     const token = localStorage.getItem("finNestToken");
@@ -59,8 +101,18 @@ document.addEventListener("DOMContentLoaded", () => {
         GBP: { symbol: "£", locale: "en-GB", name: "GBP (£)" }
     };
 
-    let activeCurrency = "INR";
-    if (!CURRENCY_CONFIGS[activeCurrency]) activeCurrency = "INR";
+    const savedCurrency = localStorage.getItem("finNestCurrency");
+    let activeCurrency = savedCurrency && CURRENCY_CONFIGS[savedCurrency] ? savedCurrency : "INR";
+
+    function cycleCurrency() {
+        const list = Object.keys(CURRENCY_CONFIGS);
+        const nextIdx = (list.indexOf(activeCurrency) + 1) % list.length;
+        activeCurrency = list[nextIdx];
+        localStorage.setItem("finNestCurrency", activeCurrency);
+        updateCurrencyUI();
+        refreshUI();
+        showToast(`Preferred currency changed to ${CURRENCY_CONFIGS[activeCurrency].name} 🪙`);
+    }
 
     function formatCurrency(amount) {
         const conf = CURRENCY_CONFIGS[activeCurrency];
@@ -79,9 +131,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const badge = document.getElementById("currentCurrencyBadge");
         if (badge) badge.innerText = CURRENCY_CONFIGS[activeCurrency].name;
 
-        // Update modal and input symbols
+        // Update modal, budget chips, and input symbols
         document.querySelectorAll(".currency-tag").forEach(el => el.innerText = symbol);
         document.querySelectorAll(".curr-symbol-tag").forEach(el => el.innerText = symbol);
+        document.querySelectorAll(".cyber-curr-chip").forEach(el => el.innerText = symbol);
 
         const currSelect = document.getElementById("settingsCurrencySelect");
         if (currSelect) currSelect.value = activeCurrency;
@@ -244,11 +297,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 renderUserInfo();
             }
 
-            // Fetch transactions, budget limits, and savings goal in parallel
-            const [txnsRes, budgetsRes, goalRes] = await Promise.all([
+            // Fetch transactions, budget limits, savings goal, and health in parallel
+            const [txnsRes, budgetsRes, goalRes, healthRes] = await Promise.all([
                 apiRequest("/transactions"),
                 apiRequest("/budgets"),
-                apiRequest("/savings-goal")
+                apiRequest("/savings-goal"),
+                apiRequest("/health")
             ]);
 
             if (txnsRes && txnsRes.success) {
@@ -259,6 +313,20 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             if (goalRes && goalRes.success && goalRes.data) {
                 savingsGoal = goalRes.data;
+            }
+
+            // Update Database health status pill
+            const dbText = document.getElementById("dbStatusText");
+            const dbPill = document.getElementById("dbStatusPill");
+            if (healthRes && healthRes.database === "connected") {
+                if (dbText) dbText.innerText = "MongoDB Live";
+                if (dbPill) dbPill.className = "db-status-pill connected";
+            } else if (healthRes && healthRes.status === "ok") {
+                if (dbText) dbText.innerText = "In-Memory DB";
+                if (dbPill) dbPill.className = "db-status-pill in-memory";
+            } else if (dbText && dbText.innerText === "Checking DB...") {
+                if (dbText) dbText.innerText = "Offline Mode";
+                if (dbPill) dbPill.className = "db-status-pill offline";
             }
 
             refreshUI();
@@ -285,7 +353,36 @@ document.addEventListener("DOMContentLoaded", () => {
         if (fillEl) fillEl.style.width = `${pct}%`;
     }
 
-    // 8. Metric Cards & Quick AI Summary
+    // 8. Metric Cards & Quick AI Summary with Animated Counters
+    let prevMetrics = { balance: 0, income: 0, expenses: 0, initialized: false };
+
+    function animateNumber(el, start, end, duration = 650) {
+        if (!el) return;
+        if (!prevMetrics.initialized) {
+            el.innerText = formatCurrency(end);
+            return;
+        }
+        const startTime = performance.now();
+        const diff = end - start;
+        if (diff === 0) {
+            el.innerText = formatCurrency(end);
+            return;
+        }
+
+        function update(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const ease = 1 - Math.pow(1 - progress, 3);
+            const val = Math.round(start + diff * ease);
+            el.innerText = formatCurrency(val);
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            } else {
+                el.innerText = formatCurrency(end);
+            }
+        }
+        requestAnimationFrame(update);
+    }
+
     function updateDashboardMetrics() {
         let income = 0;
         let expenses = 0;
@@ -305,9 +402,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const incEl = document.getElementById("monthlyIncomeVal");
         const expEl = document.getElementById("monthlyExpenseVal");
 
-        if (balEl) balEl.innerText = formatCurrency(totalBalance);
-        if (incEl) incEl.innerText = formatCurrency(income);
-        if (expEl) expEl.innerText = formatCurrency(expenses);
+        if (balEl) animateNumber(balEl, prevMetrics.balance, totalBalance);
+        if (incEl) animateNumber(incEl, prevMetrics.income, income);
+        if (expEl) animateNumber(expEl, prevMetrics.expenses, expenses);
+
+        prevMetrics.balance = totalBalance;
+        prevMetrics.income = income;
+        prevMetrics.expenses = expenses;
+        prevMetrics.initialized = true;
 
         // Subtitle counts
         const incCount = transactions.filter(t => t.type === "income").length;
@@ -404,7 +506,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="txn-left">
                     <div class="txn-icon ${txn.category}">${getTxnIcon(txn.category)}</div>
                     <div class="txn-details">
-                        <h4>${txn.title}</h4>
+                        <h4>${txn.title}${txn.isRecurring ? `<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> ${txn.recurringInterval || 'Monthly'}</span>` : ''}</h4>
                         <p>${new Date(txn.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &bull; ${txn.category.toUpperCase()}</p>
                     </div>
                 </div>
@@ -483,7 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="txn-left">
                     <div class="txn-icon ${txn.category}">${getTxnIcon(txn.category)}</div>
                     <div class="txn-details">
-                        <h4>${txn.title}</h4>
+                        <h4>${txn.title}${txn.isRecurring ? `<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> ${txn.recurringInterval || 'Monthly'}</span>` : ''}</h4>
                         <p>${new Date(txn.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &bull; <span style="text-transform:uppercase;">${txn.category}</span></p>
                     </div>
                 </div>
@@ -601,6 +703,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Adding...';
             }
 
+            const isRecurring = document.getElementById("txnIsRecurring") ? document.getElementById("txnIsRecurring").checked : false;
+            const recurringInterval = document.getElementById("txnRecurringInterval") ? document.getElementById("txnRecurringInterval").value : "none";
+
             const res = await apiRequest("/transactions", {
                 method: "POST",
                 body: JSON.stringify({
@@ -608,7 +713,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     category,
                     type,
                     amount,
-                    date: new Date().toISOString().split("T")[0]
+                    date: new Date().toISOString().split("T")[0],
+                    isRecurring,
+                    recurringInterval: isRecurring ? recurringInterval : "none"
                 })
             });
 
@@ -621,6 +728,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 transactions.unshift(res.data);
                 refreshUI();
                 addTxnForm.reset();
+                const smartPill = document.getElementById("smartCategoryPill");
+                if (smartPill) smartPill.style.display = "none";
+                const freqSelect = document.getElementById("txnRecurringInterval");
+                if (freqSelect) freqSelect.style.display = "none";
                 showToast(`Logged ${type === 'income' ? 'Income' : 'Expense'}: ${title} (+${formatCurrency(amount)}) ✅`);
             } else {
                 showToast("⚠️ " + (res?.error || res?.message || "Failed to log transaction."));
@@ -644,6 +755,16 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("editTxnType").value = txn.type;
         document.getElementById("editTxnAmount").value = txn.amount;
         document.getElementById("editTxnDate").value = txn.date;
+
+        const isRecCheck = document.getElementById("editTxnIsRecurring");
+        const isRecSelect = document.getElementById("editTxnRecurringInterval");
+        if (isRecCheck) {
+            isRecCheck.checked = Boolean(txn.isRecurring);
+            if (isRecSelect) {
+                isRecSelect.value = txn.recurringInterval || "monthly";
+                isRecSelect.style.display = isRecCheck.checked ? "inline-block" : "none";
+            }
+        }
 
         if (editTxnModal) editTxnModal.style.display = "flex";
     }
@@ -677,9 +798,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
             }
 
+            const isRecurring = document.getElementById("editTxnIsRecurring") ? document.getElementById("editTxnIsRecurring").checked : false;
+            const recurringInterval = document.getElementById("editTxnRecurringInterval") ? document.getElementById("editTxnRecurringInterval").value : "none";
+
             const res = await apiRequest(`/transactions/${id}`, {
                 method: "PUT",
-                body: JSON.stringify({ title, category, type, amount, date })
+                body: JSON.stringify({
+                    title,
+                    category,
+                    type,
+                    amount,
+                    date,
+                    isRecurring,
+                    recurringInterval: isRecurring ? recurringInterval : "none"
+                })
             });
 
             if (saveBtn) {
@@ -811,7 +943,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (contributeModal) contributeModal.style.display = "none";
 
                 if (savingsGoal.current >= savingsGoal.target) {
-                    showToast(`🎉 Congratulations! You reached 100% of your ${savingsGoal.title} goal!`);
+                    showCelebrationModal(savingsGoal.title);
                 } else {
                     showToast(`Deposited ${formatCurrency(amt)} to ${savingsGoal.title}! 💰`);
                 }
@@ -1494,7 +1626,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (openSettingsBtn) openSettingsBtn.addEventListener("click", (e) => { e.stopPropagation(); openSettings(); });
-    if (headerCurrencyBtn) headerCurrencyBtn.addEventListener("click", openSettings);
+    if (headerCurrencyBtn) headerCurrencyBtn.addEventListener("click", cycleCurrency);
     if (mobileAvatar) mobileAvatar.addEventListener("click", openSettings);
     if (closeSettingsModal) closeSettingsModal.addEventListener("click", closeSettings);
     if (cancelSettingsBtn) cancelSettingsBtn.addEventListener("click", closeSettings);
@@ -1714,4 +1846,157 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // 23. Smart Category Auto-Detection Engine
+    const txnTitleInput = document.getElementById("txnTitle");
+    const txnCategorySelect = document.getElementById("txnCategory");
+    const txnTypeSelect = document.getElementById("txnType");
+    const smartPill = document.getElementById("smartCategoryPill");
+    const smartPillText = document.getElementById("smartCategoryPillText");
+
+    const SMART_KEYWORDS = [
+        { cat: "food", type: "expense", label: "Food & Dining", keywords: ["swiggy", "zomato", "mcdonald", "kfc", "starbucks", "domino", "pizza", "burger", "restaurant", "dinner", "lunch", "breakfast", "cafe", "coffee", "grocery", "groceries", "supermarket", "blinkit", "zepto", "instamart", "food", "subway", "tea", "snack"] },
+        { cat: "shopping", type: "expense", label: "Shopping", keywords: ["amazon", "flipkart", "myntra", "zara", "nike", "adidas", "h&m", "shopping", "shoes", "clothes", "electronics", "apple", "croma", "mall", "purchase", "store"] },
+        { cat: "bills", type: "expense", label: "Bills & Utilities", keywords: ["netflix", "spotify", "hotstar", "prime", "rent", "electricity", "water", "wifi", "internet", "broadband", "bill", "recharge", "airtel", "jio", "gas", "maintenance", "power", "utility", "insurance"] },
+        { cat: "investment", type: "income", label: "Investment Dividend", keywords: ["dividend", "interest", "stock return", "mutual fund return"] },
+        { cat: "investment", type: "expense", label: "Investment", keywords: ["stock", "stocks", "mutual fund", "sip", "zerodha", "groww", "crypto", "bitcoin", "eth", "fd", "fixed deposit", "gold", "etf", "invest"] },
+        { cat: "salary", type: "income", label: "Salary / Income", keywords: ["salary", "payroll", "bonus", "freelance", "client", "stipend", "incentive", "wages"] },
+        { cat: "other", type: "expense", label: "Transport & Misc", keywords: ["uber", "ola", "rapido", "metro", "bus", "flight", "ticket", "petrol", "fuel", "diesel", "cab", "taxi", "toll", "hospital", "doctor", "medicine", "pharmacy", "clinic"] }
+    ];
+
+    if (txnTitleInput && txnCategorySelect && txnTypeSelect) {
+        txnTitleInput.addEventListener("input", () => {
+            const titleVal = txnTitleInput.value.toLowerCase().trim();
+            if (titleVal.length < 3) {
+                if (smartPill) smartPill.style.display = "none";
+                return;
+            }
+
+            let matched = null;
+            for (const item of SMART_KEYWORDS) {
+                for (const kw of item.keywords) {
+                    if (titleVal.includes(kw)) {
+                        matched = item;
+                        break;
+                    }
+                }
+                if (matched) break;
+            }
+
+            if (matched) {
+                txnCategorySelect.value = matched.cat;
+                txnTypeSelect.value = matched.type;
+                if (smartPill && smartPillText) {
+                    smartPillText.innerText = `Auto-detected: ${matched.label}`;
+                    smartPill.style.display = "inline-flex";
+                }
+            } else {
+                if (smartPill) smartPill.style.display = "none";
+            }
+        });
+    }
+
+    // 24. Recurring Payment Checkbox Toggles
+    const txnIsRecurringCheck = document.getElementById("txnIsRecurring");
+    const txnRecurringIntervalSelect = document.getElementById("txnRecurringInterval");
+    if (txnIsRecurringCheck && txnRecurringIntervalSelect) {
+        txnIsRecurringCheck.addEventListener("change", () => {
+            txnRecurringIntervalSelect.style.display = txnIsRecurringCheck.checked ? "inline-block" : "none";
+        });
+    }
+
+    const editTxnIsRecurringCheck = document.getElementById("editTxnIsRecurring");
+    const editTxnRecurringIntervalSelect = document.getElementById("editTxnRecurringInterval");
+    if (editTxnIsRecurringCheck && editTxnRecurringIntervalSelect) {
+        editTxnIsRecurringCheck.addEventListener("change", () => {
+            editTxnRecurringIntervalSelect.style.display = editTxnIsRecurringCheck.checked ? "inline-block" : "none";
+        });
+    }
+
+    // 25. Particle Confetti Animation & Celebration Modal
+    function launchConfetti() {
+        const canvas = document.getElementById("confettiCanvas");
+        if (!canvas) return;
+        canvas.style.display = "block";
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const pieces = [];
+        const colors = ["#34d399", "#60a5fa", "#fbbf24", "#f472b6", "#a78bfa", "#38bdf8"];
+        for (let i = 0; i < 160; i++) {
+            pieces.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 8 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speed: Math.random() * 3 + 2.5,
+                angle: Math.random() * 360,
+                spin: Math.random() * 0.2 - 0.1
+            });
+        }
+
+        let frame = 0;
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(p => {
+                p.y += p.speed;
+                p.angle += p.spin;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            });
+            frame++;
+            if (frame < 220) {
+                requestAnimationFrame(render);
+            } else {
+                canvas.style.display = "none";
+            }
+        }
+        requestAnimationFrame(render);
+    }
+
+    function showCelebrationModal(goalTitle) {
+        launchConfetti();
+        const modal = document.getElementById("celebrationModal");
+        const msg = document.getElementById("celebrationGoalMsg");
+        if (msg) msg.innerHTML = `You have reached 100% of your target for <strong>${goalTitle || 'Savings Goal'}</strong>! Outstanding commitment to your financial future.`;
+        if (modal) modal.style.display = "flex";
+    }
+
+    const celebrationCloseBtn = document.getElementById("celebrationCloseBtn");
+    if (celebrationCloseBtn) {
+        celebrationCloseBtn.addEventListener("click", () => {
+            const modal = document.getElementById("celebrationModal");
+            if (modal) modal.style.display = "none";
+        });
+    }
+
+    // 26. Theme Accent Switcher
+    const THEMES = ["sapphire", "emerald", "cyberpunk"];
+    let currentTheme = localStorage.getItem("finNestTheme") || "sapphire";
+    function applyTheme(theme) {
+        currentTheme = theme;
+        document.body.setAttribute("data-theme", theme);
+        localStorage.setItem("finNestTheme", theme);
+    }
+    applyTheme(currentTheme);
+
+    function cycleTheme() {
+        const nextIdx = (THEMES.indexOf(currentTheme) + 1) % THEMES.length;
+        const nextTheme = THEMES[nextIdx];
+        applyTheme(nextTheme);
+        const names = { sapphire: "Sapphire Blue", emerald: "Emerald Green", cyberpunk: "Cyberpunk Violet" };
+        showToast(`Switched theme accent to ${names[nextTheme]} 🎨`);
+    }
+
+    const themeAccentBtn = document.getElementById("themeAccentBtn");
+    const mobileThemeBtn = document.getElementById("mobileThemeBtn");
+    if (themeAccentBtn) themeAccentBtn.addEventListener("click", cycleTheme);
+    if (mobileThemeBtn) mobileThemeBtn.addEventListener("click", cycleTheme);
+
 });
+
+

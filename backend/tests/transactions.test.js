@@ -397,4 +397,57 @@ describe("Transactions API - Protected CRUD and Authorization Tests", () => {
             expect(res.body.success).toBe(false);
         });
     });
+
+    // ========================================================
+    // 6. Recurring Transactions Integration Tests
+    // ========================================================
+    describe("Recurring Transactions Support", () => {
+
+        it("should create a recurring transaction with recurringInterval", async () => {
+            const res = await request(app)
+                .post("/api/transactions")
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({
+                    title: "Netflix Subscription",
+                    category: "bills",
+                    type: "expense",
+                    amount: 649,
+                    isRecurring: true,
+                    recurringInterval: "monthly"
+                });
+
+            expect(res.status).toBe(201);
+            expect(res.body.success).toBe(true);
+            expect(res.body.data.isRecurring).toBe(true);
+            expect(res.body.data.recurringInterval).toBe("monthly");
+        });
+
+        it("should update a transaction to be recurring", async () => {
+            const createRes = await request(app)
+                .post("/api/transactions")
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({
+                    title: "Gym Membership",
+                    category: "other",
+                    type: "expense",
+                    amount: 2000
+                });
+
+            const txnId = createRes.body.data._id;
+
+            const updateRes = await request(app)
+                .put(`/api/transactions/${txnId}`)
+                .set("Authorization", `Bearer ${userToken}`)
+                .send({
+                    isRecurring: true,
+                    recurringInterval: "monthly"
+                });
+
+            expect(updateRes.status).toBe(200);
+            expect(updateRes.body.success).toBe(true);
+            expect(updateRes.body.data.isRecurring).toBe(true);
+            expect(updateRes.body.data.recurringInterval).toBe("monthly");
+        });
+    });
 });
+

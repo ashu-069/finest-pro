@@ -1251,17 +1251,56 @@ body {
 }
 
 .remember {
-
     display: flex;
-
     align-items: center;
-
-    gap: 8px;
-
-    color: rgba(255, 255, 255, .7);
-
+    gap: 10px;
+    color: rgba(255, 255, 255, .75);
     font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+}
 
+.remember input[type="checkbox"],
+.terms-label input[type="checkbox"],
+input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    position: relative;
+    outline: none;
+    transition: all 0.2s ease;
+    vertical-align: middle;
+}
+
+.remember input[type="checkbox"]:hover,
+input[type="checkbox"]:hover {
+    border-color: #60a5fa;
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.35);
+}
+
+.remember input[type="checkbox"]:checked,
+input[type="checkbox"]:checked {
+    background: linear-gradient(135deg, #2563EB, #7C3AED);
+    border-color: #60a5fa;
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.5);
+}
+
+.remember input[type="checkbox"]:checked::after,
+input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
 
 .forgot-link {

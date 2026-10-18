@@ -2,8 +2,12 @@
 // FinNest Premium Authentication
 // ======================================
 
-// API Base URL - allows switching between localhost and production
-var API_BASE_URL = (typeof window !== "undefined" && window.API_BASE_URL) || "http://localhost:5000/api";
+// API Base URL - auto-resolves for both local split development and single-origin cloud deployment
+var API_BASE_URL = (typeof window !== "undefined" && window.API_BASE_URL) || (
+    typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && window.location.port !== "5000"
+        ? "http://localhost:5000/api"
+        : (typeof window !== "undefined" ? `${window.location.origin}/api` : "http://localhost:5000/api")
+);
 
 // Wait until page loads
 document.addEventListener("DOMContentLoaded", () => {

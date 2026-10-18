@@ -43,6 +43,9 @@
             <span>Fin</span>Nest.
         </div>
         <div class="mobile-header-actions">
+            <button class="mobile-icon-btn" id="mobileThemeBtn" title="Theme Accent">
+                <i class="fa-solid fa-palette"></i>
+            </button>
             <button class="mobile-icon-btn" id="mobileBellBtn" title="Notifications">
                 <i class="fa-solid fa-bell"></i>
                 <span class="notify-dot"></span>
@@ -127,10 +130,19 @@
                     <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Real-time wealth management and AI financial insights.</p>
                 </div>
                 <div class="header-right">
-                    <button class="currency-badge-btn" id="headerCurrencyBtn" title="Current Currency">
+                    <div class="db-status-pill connected" id="dbStatusPill" title="Backend Database Status">
+                        <span class="db-dot"></span>
+                        <span id="dbStatusText">MongoDB Live</span>
+                    </div>
+                    <button class="theme-accent-btn" id="themeAccentBtn" title="Switch Theme Accent (Sapphire, Emerald, Cyberpunk)">
+                        <i class="fa-solid fa-palette"></i>
+                        <span class="theme-dot" id="headerThemeDot"></span>
+                    </button>
+                    <button class="currency-badge-btn" id="headerCurrencyBtn" title="Change Preferred Currency">
+                        <i class="fa-solid fa-coins"></i>
                         <span id="currentCurrencyBadge">INR (₹)</span>
                     </button>
-                    <div class="header-date" id="currentDateDisplay">July 11, 2026</div>
+                    <div class="header-date" id="currentDateDisplay"><i class="fa-regular fa-calendar" style="margin-right:6px; opacity:0.75;"></i>July 11, 2026</div>
                     <div class="notify-bell" id="bellBtn" title="Budget Alerts & Notifications">
                         <i class="fa-solid fa-bell"></i>
                         <div class="notify-dot"></div>
@@ -244,11 +256,14 @@
 
                         <!-- Add Transaction Form -->
                         <form class="transaction-form" id="addTransactionForm">
-                            <div class="form-group">
-                                <input type="text" id="txnTitle" placeholder="Title (e.g. Amazon, Salary, Rent)" required>
+                            <div class="form-group" style="position:relative;">
+                                <input type="text" id="txnTitle" placeholder="Title (e.g. Netflix, Salary, Rent)" required autocomplete="off" class="cyber-input">
+                                <div id="smartCategoryPill" class="smart-detection-pill" style="display:none;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span id="smartCategoryPillText">Auto-detected Category</span>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <select id="txnCategory" required>
+                            <div class="form-group select-pill-wrap">
+                                <select id="txnCategory" required class="dash-select">
                                     <option value="" disabled selected>Category</option>
                                     <option value="salary">Salary</option>
                                     <option value="investment">Investment</option>
@@ -258,16 +273,32 @@
                                     <option value="other">Other / Misc</option>
                                 </select>
                             </div>
-                            <div class="form-group">
-                                <select id="txnType" required>
+                            <div class="form-group select-pill-wrap">
+                                <select id="txnType" required class="dash-select">
                                     <option value="expense">Expense</option>
                                     <option value="income">Income</option>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <input type="number" id="txnAmount" placeholder="Amount" required min="1" step="any">
+                                <input type="number" id="txnAmount" placeholder="Amount" required min="1" step="any" class="cyber-input">
                             </div>
-                            <button type="submit" class="add-txn-btn">
+                            <div class="recurring-toggle-row">
+                                <label class="cyber-switch-label">
+                                    <span class="cyber-switch">
+                                        <input type="checkbox" id="txnIsRecurring">
+                                        <span class="cyber-slider"></span>
+                                    </span>
+                                    <span class="switch-text"><i class="fa-solid fa-repeat"></i> Recurring Payment</span>
+                                </label>
+                                <div class="select-pill-wrap" style="width: auto;">
+                                    <select id="txnRecurringInterval" class="dash-select" style="display:none; padding: 7px 32px 7px 12px; font-size:12px;">
+                                        <option value="monthly" selected>Monthly</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="add-txn-btn cyber-btn">
                                 <i class="fa-solid fa-plus"></i> Add Transaction
                             </button>
                         </form>
@@ -382,33 +413,39 @@
                     <!-- Search & Filter Controls -->
                     <div class="txn-filter-bar">
                         <div class="search-box-wrap">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="searchTxn" placeholder="Search by title or category...">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="searchTxn" placeholder="Search by title, merchant, or category..." autocomplete="off">
                         </div>
                         <div class="filter-controls">
                             <!-- Type Filter -->
-                            <select id="filterType" class="dash-select">
-                                <option value="all">All Types</option>
-                                <option value="income">Income Only</option>
-                                <option value="expense">Expense Only</option>
-                            </select>
+                            <div class="select-pill-wrap">
+                                <select id="filterType" class="dash-select">
+                                    <option value="all">All Types</option>
+                                    <option value="income">Income Only</option>
+                                    <option value="expense">Expense Only</option>
+                                </select>
+                            </div>
                             <!-- Category Filter -->
-                            <select id="filterCategory" class="dash-select">
-                                <option value="all">All Categories</option>
-                                <option value="salary">Salary</option>
-                                <option value="investment">Investment</option>
-                                <option value="food">Food & Dining</option>
-                                <option value="shopping">Shopping</option>
-                                <option value="bills">Bills & Utilities</option>
-                                <option value="other">Other</option>
-                            </select>
+                            <div class="select-pill-wrap">
+                                <select id="filterCategory" class="dash-select">
+                                    <option value="all">All Categories</option>
+                                    <option value="salary">Salary</option>
+                                    <option value="investment">Investment</option>
+                                    <option value="food">Food & Dining</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="bills">Bills & Utilities</option>
+                                    <option value="other">Other / Misc</option>
+                                </select>
+                            </div>
                             <!-- Sort Filter -->
-                            <select id="sortTxn" class="dash-select">
-                                <option value="date-desc">Newest First</option>
-                                <option value="date-asc">Oldest First</option>
-                                <option value="amount-desc">Highest Amount</option>
-                                <option value="amount-asc">Lowest Amount</option>
-                            </select>
+                            <div class="select-pill-wrap">
+                                <select id="sortTxn" class="dash-select">
+                                    <option value="date-desc">Newest First</option>
+                                    <option value="date-asc">Oldest First</option>
+                                    <option value="amount-desc">Highest Amount</option>
+                                    <option value="amount-asc">Lowest Amount</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -440,49 +477,82 @@
                             </div>
                         </div>
 
-                        <form id="adjustBudgetForm" style="display: grid; gap: 18px;">
-                            <div class="budget-input-field">
-                                <label><i class="fa-solid fa-utensils text-red"></i> Food & Dining Budget Limit</label>
-                                <div class="input-with-symbol">
-                                    <span class="curr-symbol-tag" id="symbolFood">₹</span>
-                                    <input type="number" id="inputLimitFood" placeholder="e.g. 15000" min="1" step="any">
+                        <form id="adjustBudgetForm" class="budget-limits-form">
+                            <div class="budget-limits-grid">
+                                <div class="limit-config-card">
+                                    <div class="limit-config-top">
+                                        <div class="limit-cat-icon food"><i class="fa-solid fa-utensils"></i></div>
+                                        <div class="limit-cat-info">
+                                            <h4>Food & Dining</h4>
+                                            <span class="limit-sub">Monthly Cap</span>
+                                        </div>
+                                    </div>
+                                    <div class="cyber-input-wrap">
+                                        <span class="cyber-curr-chip" id="symbolFood">₹</span>
+                                        <input type="number" id="inputLimitFood" placeholder="15000" min="1" step="any" class="cyber-number-input">
+                                    </div>
+                                </div>
+
+                                <div class="limit-config-card">
+                                    <div class="limit-config-top">
+                                        <div class="limit-cat-icon shopping"><i class="fa-solid fa-bag-shopping"></i></div>
+                                        <div class="limit-cat-info">
+                                            <h4>Shopping & Retail</h4>
+                                            <span class="limit-sub">Monthly Cap</span>
+                                        </div>
+                                    </div>
+                                    <div class="cyber-input-wrap">
+                                        <span class="cyber-curr-chip" id="symbolShopping">₹</span>
+                                        <input type="number" id="inputLimitShopping" placeholder="10000" min="1" step="any" class="cyber-number-input">
+                                    </div>
+                                </div>
+
+                                <div class="limit-config-card">
+                                    <div class="limit-config-top">
+                                        <div class="limit-cat-icon bills"><i class="fa-solid fa-bolt"></i></div>
+                                        <div class="limit-cat-info">
+                                            <h4>Bills & Utilities</h4>
+                                            <span class="limit-sub">Monthly Cap</span>
+                                        </div>
+                                    </div>
+                                    <div class="cyber-input-wrap">
+                                        <span class="cyber-curr-chip" id="symbolBills">₹</span>
+                                        <input type="number" id="inputLimitBills" placeholder="20000" min="1" step="any" class="cyber-number-input">
+                                    </div>
+                                </div>
+
+                                <div class="limit-config-card">
+                                    <div class="limit-config-top">
+                                        <div class="limit-cat-icon investment"><i class="fa-solid fa-chart-line"></i></div>
+                                        <div class="limit-cat-info">
+                                            <h4>Investment Target</h4>
+                                            <span class="limit-sub">Monthly Target</span>
+                                        </div>
+                                    </div>
+                                    <div class="cyber-input-wrap">
+                                        <span class="cyber-curr-chip" id="symbolInvestment">₹</span>
+                                        <input type="number" id="inputLimitInvestment" placeholder="25000" min="1" step="any" class="cyber-number-input">
+                                    </div>
+                                </div>
+
+                                <div class="limit-config-card">
+                                    <div class="limit-config-top">
+                                        <div class="limit-cat-icon other"><i class="fa-solid fa-wallet"></i></div>
+                                        <div class="limit-cat-info">
+                                            <h4>Other & Misc</h4>
+                                            <span class="limit-sub">Monthly Cap</span>
+                                        </div>
+                                    </div>
+                                    <div class="cyber-input-wrap">
+                                        <span class="cyber-curr-chip" id="symbolOther">₹</span>
+                                        <input type="number" id="inputLimitOther" placeholder="8000" min="1" step="any" class="cyber-number-input">
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="budget-input-field">
-                                <label><i class="fa-solid fa-bag-shopping text-orange"></i> Shopping Budget Limit</label>
-                                <div class="input-with-symbol">
-                                    <span class="curr-symbol-tag" id="symbolShopping">₹</span>
-                                    <input type="number" id="inputLimitShopping" placeholder="e.g. 10000" min="1" step="any">
-                                </div>
-                            </div>
-
-                            <div class="budget-input-field">
-                                <label><i class="fa-solid fa-bolt text-blue"></i> Bills & Utilities Budget Limit</label>
-                                <div class="input-with-symbol">
-                                    <span class="curr-symbol-tag" id="symbolBills">₹</span>
-                                    <input type="number" id="inputLimitBills" placeholder="e.g. 20000" min="1" step="any">
-                                </div>
-                            </div>
-
-                            <div class="budget-input-field">
-                                <label><i class="fa-solid fa-chart-line text-green"></i> Investment Target Limit</label>
-                                <div class="input-with-symbol">
-                                    <span class="curr-symbol-tag" id="symbolInvestment">₹</span>
-                                    <input type="number" id="inputLimitInvestment" placeholder="e.g. 25000" min="1" step="any">
-                                </div>
-                            </div>
-
-                            <div class="budget-input-field">
-                                <label><i class="fa-solid fa-wallet text-purple"></i> Other / Misc Budget Limit</label>
-                                <div class="input-with-symbol">
-                                    <span class="curr-symbol-tag" id="symbolOther">₹</span>
-                                    <input type="number" id="inputLimitOther" placeholder="e.g. 8000" min="1" step="any">
-                                </div>
-                            </div>
-
-                            <button type="submit" class="add-txn-btn" style="padding: 14px 20px; font-size: 15px; margin-top: 10px;">
-                                <i class="fa-solid fa-floppy-disk"></i> Save Budget Configurations
+                            <button type="submit" class="cyber-save-btn">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Save Budget Configurations</span>
                             </button>
                         </form>
                     </div>
@@ -595,6 +665,22 @@
                     <label>Date</label>
                     <input type="date" id="editTxnDate" required>
                 </div>
+                <div class="modal-field" style="display:flex; align-items:center; gap:16px; margin-top:8px;">
+                    <label class="cyber-switch-label" style="margin-bottom:0;">
+                        <span class="cyber-switch">
+                            <input type="checkbox" id="editTxnIsRecurring">
+                            <span class="cyber-slider"></span>
+                        </span>
+                        <span class="switch-text"><i class="fa-solid fa-repeat"></i> Recurring Transaction</span>
+                    </label>
+                    <div class="select-pill-wrap" style="width: auto;">
+                        <select id="editTxnRecurringInterval" class="dash-select" style="display:none; padding: 7px 32px 7px 12px; font-size:12px;">
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-cancel" id="cancelEditTxnBtn">Cancel</button>
                     <button type="submit" class="btn-save">Save Changes</button>
@@ -695,6 +781,23 @@
             </form>
         </div>
     </div>
+
+    <!-- ================= SAVINGS CELEBRATION MODAL ================= -->
+    <div class="dash-modal-backdrop" id="celebrationModal" style="display:none; z-index:99999;">
+        <div class="dash-modal-card celebration-card">
+            <div class="celebration-icon">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 style="font-size:24px; font-weight:700; margin-bottom:8px; background:linear-gradient(135deg,#34d399,#60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Goal Achieved! 🎉</h2>
+            <p id="celebrationGoalMsg" style="color:var(--text-muted); font-size:14px; margin-bottom:24px; line-height:1.6;">You have reached 100% of your target for <strong>Emergency Fund</strong>! Outstanding commitment to your financial future.</p>
+            <button type="button" class="btn-save" id="celebrationCloseBtn" style="width:100%; justify-content:center; padding:12px 20px;">
+                <i class="fa-solid fa-sparkles"></i> Claim Milestone
+            </button>
+        </div>
+    </div>
+
+    <!-- Full-screen Confetti Canvas -->
+    <canvas id="confettiCanvas" style="position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:99998; display:none;"></canvas>
 
     <!-- Scripts -->
     <script src="js/config.js"></script>

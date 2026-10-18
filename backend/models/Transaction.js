@@ -55,6 +55,15 @@ const transactionSchema = new mongoose.Schema(
             type: String,
             default: () => new Date().toISOString().split("T")[0],
             match: [/^\d{4}-\d{2}-\d{2}$/, "Date must follow YYYY-MM-DD format"]
+        },
+        isRecurring: {
+            type: Boolean,
+            default: false
+        },
+        recurringInterval: {
+            type: String,
+            enum: ["none", "weekly", "monthly", "yearly"],
+            default: "none"
         }
     },
     {

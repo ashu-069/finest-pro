@@ -100,7 +100,7 @@ router.get("/:id", async (req, res, next) => {
  */
 router.post("/", async (req, res, next) => {
     try {
-        const { title, category, type, amount, date } = req.body;
+        const { title, category, type, amount, date, isRecurring, recurringInterval } = req.body;
 
         // Validation
         if (!title || !category || !type || amount === undefined || amount === null) {
@@ -136,7 +136,9 @@ router.post("/", async (req, res, next) => {
             category: category.toLowerCase().trim(),
             type: type.toLowerCase(),
             amount: numAmount,
-            date: formattedDate
+            date: formattedDate,
+            isRecurring: Boolean(isRecurring),
+            recurringInterval: ["weekly", "monthly", "yearly"].includes(recurringInterval) ? recurringInterval : "none"
         });
 
         await transaction.save();
@@ -158,7 +160,7 @@ router.post("/", async (req, res, next) => {
  */
 router.put("/:id", async (req, res, next) => {
     try {
-        const { title, category, type, amount, date } = req.body;
+        const { title, category, type, amount, date, isRecurring, recurringInterval } = req.body;
 
         const transaction = await Transaction.findOne({
             _id: req.params.id,
@@ -196,6 +198,12 @@ router.put("/:id", async (req, res, next) => {
         }
         if (date !== undefined) {
             transaction.date = new Date(date).toISOString().split("T")[0];
+        }
+        if (isRecurring !== undefined) {
+            transaction.isRecurring = Boolean(isRecurring);
+        }
+        if (recurringInterval !== undefined) {
+            transaction.recurringInterval = ["none", "weekly", "monthly", "yearly"].includes(recurringInterval) ? recurringInterval : "none";
         }
 
         await transaction.save();
