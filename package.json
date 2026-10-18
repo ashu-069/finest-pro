@@ -9,6 +9,9 @@
     "test": "cd backend && npm test",
     "postinstall": "cd backend && npm install"
   },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "keywords": [
     "personal-finance",
     "wealth-tracker",
