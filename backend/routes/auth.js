@@ -1,7 +1,10 @@
 const express = require("express");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const authMiddleware = require("../middleware/auth");
+const sendEmail = require("../utils/sendEmail");
 
 const router = express.Router();
 
@@ -242,28 +245,62 @@ router.post("/demo", async (req, res, next) => {
 
 /**
  * @route   POST /api/auth/google
- * @desc    Simulated Google OAuth authentication: finds or creates user and returns JWT
+ * @desc    Verify Google ID token with OAuth2Client, find or create user, and return JWT
  * @access  Public
  */
 router.post("/google", async (req, res, next) => {
     try {
-        const { name, email } = req.body;
-        if (!email) {
-            return res.status(400).json({
+        const { idToken } = req.body;
+
+        if (!process.env.GOOGLE_CLIENT_ID) {
+            return res.status(503).json({
                 success: false,
-                error: "Google email is required."
+                error: "Google authentication is not configured on this server."
             });
         }
 
-        const trimmedEmail = email.trim().toLowerCase();
+        if (!idToken) {
+            return res.status(400).json({
+                success: false,
+                error: "Google ID token is required."
+            });
+        }
+
+        const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+        let ticket;
+        try {
+            ticket = await client.verifyIdToken({
+                idToken,
+                audience: process.env.GOOGLE_CLIENT_ID
+            });
+        } catch (verifyErr) {
+            return res.status(401).json({
+                success: false,
+                error: "Invalid Google ID token."
+            });
+        }
+
+        const payload = ticket.getPayload();
+        if (!payload || !payload.email_verified) {
+            return res.status(401).json({
+                success: false,
+                error: "Google email is not verified."
+            });
+        }
+
+        const trimmedEmail = payload.email.trim().toLowerCase();
         let user = await User.findOne({ email: trimmedEmail });
 
         if (!user) {
             user = new User({
-                name: name || "Google User",
+                name: payload.name || trimmedEmail.split("@")[0],
                 email: trimmedEmail,
-                password: "google-oauth-" + Math.random().toString(36).substring(2)
+                googleId: payload.sub,
+                password: crypto.randomBytes(32).toString("hex")
             });
+            await user.save();
+        } else if (!user.googleId) {
+            user.googleId = payload.sub;
             await user.save();
         }
 
@@ -285,14 +322,14 @@ router.post("/google", async (req, res, next) => {
 });
 
 /**
- * @route   POST /api/auth/check-email
- * @desc    Verify if an email belongs to a registered user for password reset
+ * @route   POST /api/auth/forgot-password
+ * @desc    Generate a single-use SHA-256 hashed password reset token and send email
  * @access  Public
  */
-router.post("/check-email", async (req, res, next) => {
+router.post("/forgot-password", async (req, res, next) => {
     try {
         const { email } = req.body;
-        if (!email) {
+        if (!email || typeof email !== "string" || !email.trim()) {
             return res.status(400).json({
                 success: false,
                 error: "Please provide an email address."
@@ -300,17 +337,43 @@ router.post("/check-email", async (req, res, next) => {
         }
 
         const user = await User.findOne({ email: email.trim().toLowerCase() });
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                error: "No FinNest account found with that email."
-            });
+        if (user) {
+            const token = crypto.randomBytes(32).toString("hex");
+            const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+            user.resetPasswordTokenHash = tokenHash;
+            user.resetPasswordExpires = Date.now() + 15 * 60 * 1000; // 15 minutes expiry
+            await user.save();
+
+            const frontendBase = (process.env.FRONTEND_URL || "http://localhost:5000").replace(/\/+$/, "");
+            const resetLink = `${frontendBase}/reset-password.html?token=${token}`;
+
+            try {
+                await sendEmail({
+                    to: user.email,
+                    subject: "FinNest Password Reset",
+                    text: `You requested a password reset for your FinNest account.\n\nPlease use the link below to reset your password within 15 minutes:\n\n${resetLink}\n\nIf you did not request this, please ignore this email.`,
+                    html: `
+                        <div style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:540px;margin:0 auto;padding:24px;background:#0d1f3c;color:#f8fafc;border-radius:16px;">
+                            <h2 style="color:#60A5FA;margin-top:0;">FinNest Password Reset</h2>
+                            <p style="font-size:15px;line-height:1.6;color:#cbd5e1;">You requested a password reset for your FinNest account. Click the button below to set a new password. This link is valid for <strong>15 minutes</strong>.</p>
+                            <p style="margin:28px 0;text-align:center;">
+                                <a href="${resetLink}" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:10px;font-weight:600;display:inline-block;">Reset Password</a>
+                            </p>
+                            <p style="font-size:12px;line-height:1.6;color:#94a3b8;">Or copy and paste this link in your browser:<br><a href="${resetLink}" style="color:#93c5fd;word-break:break-all;">${resetLink}</a></p>
+                            <p style="font-size:12px;color:#64748b;margin-top:24px;">If you did not make this request, you can safely ignore this email.</p>
+                        </div>
+                    `,
+                    resetUrl: resetLink
+                });
+            } catch (emailErr) {
+                console.error("Failed to send reset email:", emailErr.message);
+            }
         }
 
         return res.status(200).json({
             success: true,
-            exists: true,
-            name: user.name
+            message: "If an account exists, a reset link has been sent"
         });
     } catch (err) {
         next(err);
@@ -319,40 +382,49 @@ router.post("/check-email", async (req, res, next) => {
 
 /**
  * @route   POST /api/auth/reset-password
- * @desc    Update user password directly in MongoDB by email
+ * @desc    Verify single-use token and update password
  * @access  Public
  */
 router.post("/reset-password", async (req, res, next) => {
     try {
-        const { email, password } = req.body;
-        if (!email || !password) {
+        const { token, password } = req.body;
+        if (!token || !password) {
             return res.status(400).json({
                 success: false,
-                error: "Please provide both email and a new password."
+                error: "Please provide both reset token and a new password."
             });
         }
 
-        if (password.length < 4) {
-            return res.status(400).json({
-                success: false,
-                error: "Password must be at least 4 characters long."
-            });
-        }
+        const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+        const user = await User.findOne({
+            resetPasswordTokenHash: tokenHash,
+            resetPasswordExpires: { $gt: Date.now() }
+        });
 
-        const user = await User.findOne({ email: email.trim().toLowerCase() });
         if (!user) {
-            return res.status(404).json({
+            return res.status(400).json({
                 success: false,
-                error: "No FinNest account found with that email."
+                error: "Invalid or expired password reset token."
+            });
+        }
+
+        // Validate password: min 8 characters, at least one letter and one number
+        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+        if (!passwordRegex.test(password)) {
+            return res.status(400).json({
+                success: false,
+                error: "Password must be at least 8 characters long and contain at least one letter and one number."
             });
         }
 
         user.password = password;
+        user.resetPasswordTokenHash = undefined;
+        user.resetPasswordExpires = undefined;
         await user.save();
 
         return res.status(200).json({
             success: true,
-            message: "Password updated successfully."
+            message: "Password reset successful."
         });
     } catch (err) {
         next(err);

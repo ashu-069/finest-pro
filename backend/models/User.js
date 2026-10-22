@@ -29,6 +29,15 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, "Password is required"],
             minlength: [4, "Password must be at least 4 characters long"]
+        },
+        resetPasswordTokenHash: {
+            type: String
+        },
+        resetPasswordExpires: {
+            type: Date
+        },
+        googleId: {
+            type: String
         }
     },
     {
@@ -55,10 +64,12 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
     return await bcrypt.compare(candidatePassword, this.password);
 };
 
-// Transform output to exclude password hash when converting to JSON
+// Transform output to exclude password hash and reset tokens when converting to JSON
 userSchema.methods.toJSON = function () {
     const obj = this.toObject();
     delete obj.password;
+    delete obj.resetPasswordTokenHash;
+    delete obj.resetPasswordExpires;
     return obj;
 };
 

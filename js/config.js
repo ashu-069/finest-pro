@@ -29,6 +29,8 @@
     // Expose globally to window object so all scripts can access it safely
     if (typeof window !== "undefined") {
         window.API_BASE_URL = targetUrl;
+        // Google OAuth 2.0 Web Client ID for Google Identity Services
+        window.GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID || "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
     }
 })();
 

@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 
 <body>
@@ -164,10 +165,12 @@
                     <span>OR</span>
                 </div>
 
-                <button type="button" class="google-btn" id="googleRegisterBtn">
-                    <i class="fa-brands fa-google"></i>
-                    Register with Google
-                </button>
+                <div id="googleBtnContainer" style="display:flex; justify-content:center; width:100%; min-height:44px; margin-bottom:10px;">
+                    <button type="button" class="google-btn" id="googleRegisterBtn">
+                        <i class="fa-brands fa-google"></i>
+                        Register with Google
+                    </button>
+                </div>
 
                 <p class="register-text">
                     Already have an account?

@@ -78,6 +78,23 @@ Key environment variables:
 | `MONGO_URI` | MongoDB connection string | `mongodb://localhost:27017/finnest` |
 | `JWT_SECRET` | Secret key used to sign and verify JWT tokens | `finnest_dev_jwt_secret_key_learning_demo_2026` |
 | `JWT_EXPIRES_IN`| Token validity duration | `7d` |
+| `FRONTEND_URL`  | Allowed frontend URL for CORS & reset links | `http://localhost:5000` |
+| `GOOGLE_CLIENT_ID`| Google OAuth 2.0 Web Client ID | _None (required for Google Auth)_ |
+
+#### 🔑 How to get a Google client ID
+
+1. Open the [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a new project (or select an existing project).
+3. Navigate to **APIs & Services** → **Credentials**.
+4. Configure the **OAuth consent screen** (User type: *External*, add app name and developer contact email).
+5. Click **Create Credentials** → **OAuth client ID**.
+6. Select **Application type**: **Web application**.
+7. Under **Authorized JavaScript origins**, add:
+   - `http://localhost:5000` (local development)
+   - `http://127.0.0.1:5000`
+   - Your production frontend/deployed domain (e.g. `https://your-finnest-app.netlify.app` or `https://your-domain.vercel.app`)
+8. Click **Create** and copy your **Client ID**.
+9. Set `GOOGLE_CLIENT_ID` in `backend/.env` and `window.GOOGLE_CLIENT_ID` in `js/config.js`.
 
 ### 4. Run the Server
 
