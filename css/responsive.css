@@ -5,9 +5,9 @@
 /* Desktop Toggle Hidden */
 .landing-nav-toggle {
     display: none;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: white;
+    background: #F1F5F9;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #0F172A;
     width: 44px;
     height: 44px;
     border-radius: 12px;
@@ -19,7 +19,7 @@
 }
 
 .landing-nav-toggle:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: #E2E8F0;
 }
 
 /* =========================================================
@@ -70,14 +70,14 @@
         top: 86px;
         left: 0;
         right: 0;
-        background: rgba(6, 17, 31, 0.97);
-        backdrop-filter: blur(28px);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(15, 23, 42, 0.1);
         border-radius: 20px;
         flex-direction: column;
         padding: 24px 28px;
         gap: 18px;
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
         animation: navSlideDown 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
@@ -94,7 +94,7 @@
         font-size: 16px;
         padding: 8px 0;
         display: block;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
     }
 
     .nav-links li:last-child a {
@@ -103,10 +103,10 @@
 
     /* Hero Section */
     .hero {
-        flex-direction: column;
+        grid-template-columns: 1fr;
         text-align: center;
-        padding: 130px 24px 50px;
-        gap: 50px;
+        padding: 124px 24px 50px;
+        gap: 44px;
     }
 
     .hero-badge {
@@ -144,7 +144,7 @@
 
     /* AI Section */
     .ai-section {
-        flex-direction: column;
+        grid-template-columns: 1fr;
         padding: 60px 24px;
         text-align: center;
         gap: 40px;
@@ -152,6 +152,7 @@
 
     .ai-features {
         align-items: center;
+        justify-items: center;
     }
 
     /* Pricing */
@@ -198,23 +199,28 @@
         display: none;
     }
 
+    .mobile-only-nav {
+        display: list-item;
+    }
+
     .nav-actions .start-btn {
         padding: 10px 18px;
         font-size: 13px;
     }
 
     .hero {
-        padding: 105px 16px 40px;
+        padding: 102px 16px 36px;
+        gap: 32px;
     }
 
     .hero-left h1 {
         font-size: 36px;
-        line-height: 1.2;
+        line-height: 1.15;
     }
 
     .hero-left p {
         font-size: 15px;
-        line-height: 1.6;
+        line-height: 1.65;
     }
 
     .hero-buttons {
@@ -227,6 +233,7 @@
     .secondary-btn {
         width: 100%;
         justify-content: center;
+        min-height: 48px;
     }
 
     .hero-stats {
@@ -244,8 +251,9 @@
 
     /* Dashboard preview card on hero */
     .dashboard-preview {
-        padding: 20px 16px;
+        padding: 0;
         grid-template-columns: 1fr;
+        gap: 14px;
     }
 
     .balance-card,
@@ -254,22 +262,76 @@
         grid-column: span 1 !important;
     }
 
-    /* Features / Bento Grid */
-    .features {
-        padding: 60px 16px;
+    .balance-card h2 {
+        font-size: 38px;
     }
 
-    .features h2 {
+    /* Features / Bento Grid */
+    .features {
+        padding: 40px 16px 0;
+        margin-top: 40px;
+    }
+
+    .section-header h2 {
         font-size: 28px;
+    }
+
+    .section-header p {
+        font-size: 15px;
     }
 
     .bento-grid {
         grid-template-columns: 1fr;
-        gap: 18px;
+        grid-template-rows: auto;
+        gap: 16px;
+        margin-top: 36px;
+    }
+
+    .ai-card,
+    .expense-card {
+        grid-row: auto;
+        min-height: auto;
     }
 
     .bento-card {
-        padding: 26px 22px;
+        padding: 24px 20px;
+    }
+
+    .bars {
+        padding-right: 68px;
+    }
+
+    .ai-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .ai-box button {
+        width: 100%;
+    }
+
+    .ai-section {
+        margin: 60px auto;
+        padding: 20px 16px;
+        gap: 28px;
+    }
+
+    .ai-left {
+        padding: 20px 16px;
+    }
+
+    .chat-msg {
+        max-width: 94%;
+        font-size: 14px;
+    }
+
+    .ai-right h2 {
+        font-size: 30px;
+    }
+
+    .ai-right p {
+        font-size: 15px;
     }
 
     /* Modals */

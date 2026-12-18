@@ -1,5 +1,22 @@
 console.log("FinNest Loaded");
 
+/**
+ * Shared HTML Sanitizer to prevent Cross-Site Scripting (XSS)
+ * Escapes &, <, >, ", and '
+ */
+function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+if (typeof window !== "undefined") {
+    window.escapeHtml = escapeHtml;
+}
+
 /* Cursor Glow */
 
 const glow = document.querySelector(".cursor-glow");
@@ -150,18 +167,18 @@ if (viewReportBtn) {
         const toast = document.createElement("div");
         toast.style.cssText = `
             position: fixed; bottom: 30px; right: 30px; z-index: 9999;
-            background: linear-gradient(135deg, #1e3a5f, #0f2744);
-            border: 1px solid rgba(96,165,250,0.35);
-            color: #fff; padding: 14px 22px; border-radius: 14px;
+            background: #FFFFFF;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            color: #0F172A; padding: 14px 22px; border-radius: 14px;
             font-size: 14px; font-weight: 500;
             font-family: 'Inter', 'Space Grotesk', sans-serif;
             display: flex; align-items: center; gap: 12px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
             transform: translateY(80px); opacity: 0;
             transition: transform 0.4s cubic-bezier(.175,.885,.32,1.275), opacity 0.3s ease;
         `;
-        toast.innerHTML = `<i class="fa-solid fa-sparkles" style="color:#60A5FA;font-size:16px;"></i>
-            Full AI reports available after <a href="register.html" style="color:#22D3EE;text-decoration:none;font-weight:700;">signing up</a>!`;
+        toast.innerHTML = `<i class="fa-solid fa-sparkles" style="color:#2563EB;font-size:16px;"></i>
+            Full AI reports available after <a href="register.html" style="color:#2563EB;text-decoration:underline;font-weight:700;">signing up</a>!`;
         document.body.appendChild(toast);
         setTimeout(() => { toast.style.transform = "translateY(0)"; toast.style.opacity = "1"; }, 10);
         setTimeout(() => { toast.style.transform = "translateY(80px)"; toast.style.opacity = "0"; setTimeout(() => toast.remove(), 400); }, 4500);
@@ -222,7 +239,7 @@ if (closeDemoModal && demoModal) {
 }
 
 /* =============================================
-   Info Modal (Educational Demo Notice)
+   Info Modal (Security, Privacy & Terms)
    ============================================= */
 
 const infoModal = document.getElementById("infoModal");
@@ -230,41 +247,30 @@ const closeInfoModal = document.getElementById("closeInfoModal");
 const infoModalTitle = document.getElementById("infoModalTitle");
 const infoModalBody = document.getElementById("infoModalBody");
 
-// Short, honest message explaining that FinNest is an educational portfolio demo
-const demoProjectNotice = `<div style="text-align: left; padding: 4px 0;">
-    <p style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 12px;">FinNest is a demo project built for learning.</p>
-    <p style="font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.7; margin-bottom: 12px;">This application was created as an educational showcase to demonstrate responsive UI/UX, client-side budgeting state, and interactive Chart.js visualizations built with vanilla HTML, CSS, and JavaScript.</p>
-    <p style="font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6;">All financial records and settings remain stored strictly in your browser's local storage (localStorage). No personal data is transmitted to external servers or third parties.</p>
-</div>`;
-
 const infoContents = {
     linkPrivacyPolicy: {
-        title: "🔒 Privacy Note",
-        body: demoProjectNotice
+        title: "Privacy Policy",
+        body: `<p style="font-size:14px;color:#334155;line-height:1.7;margin-bottom:12px;">FinNest collects only the information needed to authenticate your account and synchronize your transactions, category budgets, and savings goals.</p><p style="font-size:13px;color:#64748B;line-height:1.6;">Your financial entries are scoped strictly to your authenticated profile and are never sold or shared with third-party advertisers.</p>`
     },
     linkTerms: {
-        title: "📋 Terms",
-        body: demoProjectNotice
+        title: "Terms of Use",
+        body: `<p style="font-size:14px;color:#334155;line-height:1.7;margin-bottom:12px;">FinNest provides personal cash-flow tracking, budget alerting, and automated insights for informational and personal planning purposes.</p><p style="font-size:13px;color:#64748B;line-height:1.6;">You retain full ownership of the transactions and budget configurations stored in your account and can export or reset your records at any time.</p>`
     },
     linkGDPR: {
-        title: "🇪🇺 GDPR Note",
-        body: demoProjectNotice
+        title: "Data Protection",
+        body: `<p style="font-size:14px;color:#334155;line-height:1.7;margin-bottom:12px;">All account sessions are protected by signed JWT authentication, hashed password storage, and verified email/SMS one-time codes.</p><p style="font-size:13px;color:#64748B;line-height:1.6;">You can export your ledger as CSV or manage your contact credentials anytime from Account Settings.</p>`
     },
     linkPrivacy2: {
-        title: "🔒 Privacy Note",
-        body: demoProjectNotice
+        title: "Privacy Policy",
+        body: `<p style="font-size:14px;color:#334155;line-height:1.7;margin-bottom:12px;">FinNest collects only the information needed to authenticate your account and synchronize your transactions, category budgets, and savings goals.</p><p style="font-size:13px;color:#64748B;line-height:1.6;">Your financial entries are scoped strictly to your authenticated profile and are never sold or shared with third-party advertisers.</p>`
     },
     linkTerms2: {
-        title: "📋 Terms",
-        body: demoProjectNotice
+        title: "Terms of Use",
+        body: `<p style="font-size:14px;color:#334155;line-height:1.7;margin-bottom:12px;">FinNest provides personal cash-flow tracking, budget alerting, and automated insights for informational and personal planning purposes.</p><p style="font-size:13px;color:#64748B;line-height:1.6;">You retain full ownership of the transactions and budget configurations stored in your account and can export or reset your records at any time.</p>`
     },
     linkSecurityAudit: {
-        title: "🛡️ Security Note",
-        body: demoProjectNotice
-    },
-    linkCareers: {
-        title: "💼 Careers",
-        body: demoProjectNotice
+        title: "Security Overview",
+        body: `<p style="font-size:14px;color:#334155;line-height:1.7;margin-bottom:12px;">FinNest secures account access with bcrypt password hashing, rate-limited OTP verification, and token-authenticated API routes.</p><p style="font-size:13px;color:#64748B;line-height:1.6;">Sensitive actions such as updating email, password, or removing a linked phone require re-verification of your current password.</p>`
     }
 };
 
@@ -319,5 +325,113 @@ if (landingNavToggle && landingNavLinks) {
             const icon = landingNavToggle.querySelector("i");
             if (icon) icon.className = "fa-solid fa-bars";
         });
+    });
+}
+
+/* =============================================
+   Seamless Dual-Buffer Canvas Video Crossfade
+   ============================================= */
+const bgCanvas = document.getElementById("bgVideoCanvas");
+const videoA = document.getElementById("bgVideoA");
+const videoB = document.getElementById("bgVideoB");
+
+if (bgCanvas && videoA && videoB) {
+    const ctx = bgCanvas.getContext("2d");
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    videoA.muted = true;
+    videoB.muted = true;
+
+    const resizeCanvas = () => {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+    };
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const drawCover = (source, sw, sh, alpha) => {
+        if (!ctx || !sw || !sh || alpha <= 0) return;
+        const cw = bgCanvas.width;
+        const ch = bgCanvas.height;
+        const scale = Math.max(cw / sw, ch / sh);
+        const dw = sw * scale;
+        const dh = sh * scale;
+        const dx = (cw - dw) / 2;
+        const dy = (ch - dh) * 0.45;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(source, dx, dy, dw, dh);
+        ctx.restore();
+    };
+
+    const posterImg = new Image();
+    posterImg.src = "assets/hero-poster.jpg";
+
+    if (prefersReducedMotion) {
+        videoA.pause();
+        videoB.pause();
+        posterImg.onload = () => {
+            ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            drawCover(posterImg, posterImg.naturalWidth, posterImg.naturalHeight, 1);
+        };
+    } else {
+        const CROSSFADE_SEC = 1.15;
+        let activeVid = videoA;
+        let standbyVid = videoB;
+        let isCrossfading = false;
+        let fadeStartTime = 0;
+
+        const startPlay = (vid) => {
+            const p = vid.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+        };
+
+        startPlay(activeVid);
+
+        const tickCanvas = (now) => {
+            ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            if (!isCrossfading && activeVid.duration && isFinite(activeVid.duration)) {
+                const remaining = activeVid.duration - activeVid.currentTime;
+                if (remaining <= CROSSFADE_SEC && remaining > 0) {
+                    isCrossfading = true;
+                    fadeStartTime = now;
+                    standbyVid.currentTime = 0;
+                    startPlay(standbyVid);
+                }
+            }
+
+            if (isCrossfading) {
+                const progress = Math.min(1, (now - fadeStartTime) / (CROSSFADE_SEC * 1000));
+                if (activeVid.readyState >= 2) {
+                    drawCover(activeVid, activeVid.videoWidth, activeVid.videoHeight, 1 - progress);
+                }
+                if (standbyVid.readyState >= 2) {
+                    drawCover(standbyVid, standbyVid.videoWidth, standbyVid.videoHeight, progress);
+                }
+                if (progress >= 1) {
+                    const prevVid = activeVid;
+                    activeVid = standbyVid;
+                    standbyVid = prevVid;
+                    prevVid.pause();
+                    prevVid.currentTime = 0;
+                    isCrossfading = false;
+                }
+            } else if (activeVid.readyState >= 2) {
+                drawCover(activeVid, activeVid.videoWidth, activeVid.videoHeight, 1);
+            } else if (posterImg.complete && posterImg.naturalWidth) {
+                drawCover(posterImg, posterImg.naturalWidth, posterImg.naturalHeight, 1);
+            }
+
+            requestAnimationFrame(tickCanvas);
+        };
+
+        requestAnimationFrame(tickCanvas);
+    }
+}
+
+// Register FinNest PWA Service Worker
+if (typeof window !== "undefined" && "serviceWorker" in navigator && window.location.protocol !== "file:") {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
     });
 }

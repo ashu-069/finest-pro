@@ -1,6 +1,14 @@
 const express = require("express");
 const Transaction = require("../models/Transaction");
 const authMiddleware = require("../middleware/auth");
+const {
+    validate,
+    createTransactionSchema,
+    updateTransactionSchema,
+    parseSmsSchema,
+    importCsvSchema
+} = require("../middleware/validate");
+const { parseSmsOrUpiText, parseBankCsv } = require("../utils/transactionParser");
 
 const router = express.Router();
 
@@ -29,9 +37,10 @@ router.get("/", async (req, res, next) => {
             query.category = category.toLowerCase();
         }
 
-        // Search in title
+        // Search in title (sanitized against regex injection and capped at 50 characters)
         if (search) {
-            query.title = { $regex: search.trim(), $options: "i" };
+            const sanitizedSearch = String(search).slice(0, 50).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            query.title = { $regex: sanitizedSearch, $options: "i" };
         }
 
         // Sorting options
@@ -98,32 +107,9 @@ router.get("/:id", async (req, res, next) => {
  * @desc    Create a new transaction for the logged-in user
  * @access  Private
  */
-router.post("/", async (req, res, next) => {
+router.post("/", validate(createTransactionSchema), async (req, res, next) => {
     try {
         const { title, category, type, amount, date, isRecurring, recurringInterval } = req.body;
-
-        // Validation
-        if (!title || !category || !type || amount === undefined || amount === null) {
-            return res.status(400).json({
-                success: false,
-                error: "Please provide all required fields: title, category, type, and amount."
-            });
-        }
-
-        const numAmount = Number(amount);
-        if (isNaN(numAmount) || numAmount <= 0) {
-            return res.status(400).json({
-                success: false,
-                error: "Amount must be a positive number greater than 0."
-            });
-        }
-
-        if (!["income", "expense"].includes(type.toLowerCase())) {
-            return res.status(400).json({
-                success: false,
-                error: "Transaction type must be either 'income' or 'expense'."
-            });
-        }
 
         // Format date string (YYYY-MM-DD) or default to today
         const formattedDate = date
@@ -135,7 +121,7 @@ router.post("/", async (req, res, next) => {
             title: title.trim(),
             category: category.toLowerCase().trim(),
             type: type.toLowerCase(),
-            amount: numAmount,
+            amount: Number(amount),
             date: formattedDate,
             isRecurring: Boolean(isRecurring),
             recurringInterval: ["weekly", "monthly", "yearly"].includes(recurringInterval) ? recurringInterval : "none"
@@ -154,11 +140,86 @@ router.post("/", async (req, res, next) => {
 });
 
 /**
+ * @route   POST /api/transactions/parse-sms
+ * @desc    Parse a pasted UPI / Bank SMS alert (optionally saving immediately)
+ * @access  Private
+ */
+router.post("/parse-sms", validate(parseSmsSchema), async (req, res, next) => {
+    try {
+        const { text, autoSave } = req.body;
+        const parsed = parseSmsOrUpiText(text);
+
+        if (autoSave) {
+            const transaction = new Transaction({
+                user: req.user.id,
+                ...parsed,
+                isRecurring: false,
+                recurringInterval: "none"
+            });
+            await transaction.save();
+            return res.status(201).json({
+                success: true,
+                message: "SMS parsed and transaction logged successfully.",
+                parsed,
+                data: transaction
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            parsed
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err.message || "Could not parse SMS text."
+        });
+    }
+});
+
+/**
+ * @route   POST /api/transactions/import-csv
+ * @desc    Bulk import transactions from a bank/FinNest CSV statement
+ * @access  Private
+ */
+router.post("/import-csv", validate(importCsvSchema), async (req, res, next) => {
+    try {
+        const { csvText } = req.body;
+        const rows = parseBankCsv(csvText, 100);
+
+        const docs = rows.map((row) => ({
+            user: req.user.id,
+            title: row.title,
+            category: row.category,
+            type: row.type,
+            amount: row.amount,
+            date: row.date,
+            isRecurring: false,
+            recurringInterval: "none"
+        }));
+
+        const inserted = await Transaction.insertMany(docs);
+
+        return res.status(201).json({
+            success: true,
+            message: `Imported ${inserted.length} transaction${inserted.length === 1 ? "" : "s"} successfully.`,
+            count: inserted.length,
+            data: inserted
+        });
+    } catch (err) {
+        return res.status(400).json({
+            success: false,
+            error: err.message || "Failed to import CSV statement."
+        });
+    }
+});
+
+/**
  * @route   PUT /api/transactions/:id
  * @desc    Update an existing transaction belonging to the logged-in user
  * @access  Private
  */
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", validate(updateTransactionSchema), async (req, res, next) => {
     try {
         const { title, category, type, amount, date, isRecurring, recurringInterval } = req.body;
 
@@ -177,25 +238,8 @@ router.put("/:id", async (req, res, next) => {
         // Apply updates if provided
         if (title !== undefined) transaction.title = title.trim();
         if (category !== undefined) transaction.category = category.toLowerCase().trim();
-        if (type !== undefined) {
-            if (!["income", "expense"].includes(type.toLowerCase())) {
-                return res.status(400).json({
-                    success: false,
-                    error: "Type must be either 'income' or 'expense'."
-                });
-            }
-            transaction.type = type.toLowerCase();
-        }
-        if (amount !== undefined) {
-            const numAmount = Number(amount);
-            if (isNaN(numAmount) || numAmount <= 0) {
-                return res.status(400).json({
-                    success: false,
-                    error: "Amount must be a positive number greater than 0."
-                });
-            }
-            transaction.amount = numAmount;
-        }
+        if (type !== undefined) transaction.type = type.toLowerCase();
+        if (amount !== undefined) transaction.amount = Number(amount);
         if (date !== undefined) {
             transaction.date = new Date(date).toISOString().split("T")[0];
         }

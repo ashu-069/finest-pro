@@ -41,3 +41,34 @@ afterAll(async () => {
         await mongoServer.stop();
     }
 });
+
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+const config = require("../config/env");
+
+global.createTestUser = async ({
+    name = "Test User",
+    email = "testuser@example.com",
+    password = "Password123!",
+    phone = "+919876543210",
+    emailVerified = true,
+    phoneVerified = true
+} = {}) => {
+    const user = new User({
+        name,
+        email: email.toLowerCase(),
+        password,
+        phone,
+        emailVerified,
+        phoneVerified
+    });
+    await user.save();
+
+    const token = jwt.sign(
+        { id: user._id.toString(), name: user.name, email: user.email },
+        config.JWT_SECRET,
+        { expiresIn: config.JWT_EXPIRES_IN }
+    );
+
+    return { user, token };
+};

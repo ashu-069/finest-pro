@@ -1,6 +1,7 @@
 const express = require("express");
 const Budget = require("../models/Budget");
 const authMiddleware = require("../middleware/auth");
+const { validate, budgetPostSchema, budgetPutSchema } = require("../middleware/validate");
 
 const router = express.Router();
 
@@ -86,7 +87,7 @@ router.get("/:id", async (req, res, next) => {
  *          and bulk map {limits: { food: 15000, ... }}
  * @access  Private
  */
-router.post("/", async (req, res, next) => {
+router.post("/", validate(budgetPostSchema), async (req, res, next) => {
     try {
         // Bulk update mode (e.g. { limits: { food: 12000, shopping: 8000 } } or direct { food: 12000, ... })
         const limitsPayload = req.body.limits || req.body;
@@ -158,7 +159,7 @@ router.post("/", async (req, res, next) => {
  * @desc    Update a specific budget limit by record ID
  * @access  Private
  */
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", validate(budgetPutSchema), async (req, res, next) => {
     try {
         const { limit, category } = req.body;
 

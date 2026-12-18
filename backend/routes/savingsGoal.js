@@ -1,6 +1,12 @@
 const express = require("express");
 const SavingsGoal = require("../models/SavingsGoal");
 const authMiddleware = require("../middleware/auth");
+const {
+    validate,
+    savingsGoalCreateSchema,
+    savingsGoalUpdateSchema,
+    savingsGoalContributeSchema
+} = require("../middleware/validate");
 
 const router = express.Router();
 
@@ -46,32 +52,12 @@ router.get("/", async (req, res, next) => {
  * @desc    Create a new savings goal for the logged-in user
  * @access  Private
  */
-router.post("/", async (req, res, next) => {
+router.post("/", validate(savingsGoalCreateSchema), async (req, res, next) => {
     try {
         const { title, target, current } = req.body;
 
-        if (!title || target === undefined || target === null) {
-            return res.status(400).json({
-                success: false,
-                error: "Please provide both 'title' and 'target' amount."
-            });
-        }
-
         const numTarget = Number(target);
-        if (isNaN(numTarget) || numTarget <= 0) {
-            return res.status(400).json({
-                success: false,
-                error: "Target amount must be a positive number."
-            });
-        }
-
         const numCurrent = current !== undefined ? Number(current) : 0;
-        if (isNaN(numCurrent) || numCurrent < 0) {
-            return res.status(400).json({
-                success: false,
-                error: "Current amount cannot be negative."
-            });
-        }
 
         const goal = new SavingsGoal({
             user: req.user.id,
@@ -116,26 +102,15 @@ const handleUpdate = async (req, res, next) => {
         }
 
         if (title !== undefined) {
-            if (!title.trim()) {
-                return res.status(400).json({ success: false, error: "Goal title cannot be empty." });
-            }
             goal.title = title.trim();
         }
 
         if (target !== undefined) {
-            const numTarget = Number(target);
-            if (isNaN(numTarget) || numTarget <= 0) {
-                return res.status(400).json({ success: false, error: "Target must be a positive number." });
-            }
-            goal.target = numTarget;
+            goal.target = Number(target);
         }
 
         if (current !== undefined) {
-            const numCurrent = Number(current);
-            if (isNaN(numCurrent) || numCurrent < 0) {
-                return res.status(400).json({ success: false, error: "Current amount cannot be negative." });
-            }
-            goal.current = numCurrent;
+            goal.current = Number(current);
         }
 
         await goal.save();
@@ -150,25 +125,18 @@ const handleUpdate = async (req, res, next) => {
     }
 };
 
-router.put("/", handleUpdate);
-router.put("/:id", handleUpdate);
+router.put("/", validate(savingsGoalUpdateSchema), handleUpdate);
+router.put("/:id", validate(savingsGoalUpdateSchema), handleUpdate);
 
 /**
  * @route   POST /api/savings-goal/contribute
  * @desc    Quick deposit contribution to user's active savings goal
  * @access  Private
  */
-router.post("/contribute", async (req, res, next) => {
+router.post("/contribute", validate(savingsGoalContributeSchema), async (req, res, next) => {
     try {
         const { amount } = req.body;
         const numAmount = Number(amount);
-
-        if (isNaN(numAmount) || numAmount <= 0) {
-            return res.status(400).json({
-                success: false,
-                error: "Please provide a positive contribution amount."
-            });
-        }
 
         let goal = await SavingsGoal.findOne({ user: req.user.id });
         if (!goal) {

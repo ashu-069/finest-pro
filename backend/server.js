@@ -7,15 +7,24 @@
  *   - MongoDB & Mongoose (Document database & schema modeling)
  *   - JWT (Stateless authentication tokens)
  *   - bcryptjs (Cryptographic password hashing)
- *   - CORS (Cross-Origin Resource Sharing for frontend integration)
+ *   - Helmet (Security HTTP headers & Content-Security-Policy)
+ *   - Express-Rate-Limit (DDoS and brute-force mitigation)
+ *   - Zod (Strict schema validation)
+ *   - CORS (Hardened Cross-Origin Resource Sharing)
  * ====================================================================
  */
 
-require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const helmet = require("helmet");
+
+// Validated environment configuration module
+const config = require("./config/env");
+
+// Centralized rate limiters
+const { apiLimiter } = require("./middleware/rateLimiter");
 
 const frontendPath = path.join(__dirname, "..");
 
@@ -24,22 +33,81 @@ const authRoutes = require("./routes/auth");
 const transactionRoutes = require("./routes/transactions");
 const budgetRoutes = require("./routes/budgets");
 const savingsGoalRoutes = require("./routes/savingsGoal");
+const splitRoutes = require("./routes/splits");
+const debtRoutes = require("./routes/debts");
+const insightRoutes = require("./routes/insights");
+const aiRoutes = require("./routes/ai");
 
 // Import centralized error handler middleware
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/finnest";
+const PORT = config.PORT;
+const MONGO_URI = config.MONGO_URI;
 
 // ==========================================
-// 1. Core Global Middleware
+// 1. Security & Core Global Middleware
 // ==========================================
 
-// Build allowed origins list from environment variables and local dev defaults
-const allowedOrigins = [
-    process.env.FRONTEND_URL,
-    process.env.CORS_ORIGIN,
+// Disable x-powered-by header
+app.disable("x-powered-by");
+
+// Apply Helmet with Content-Security-Policy tailored for inline scripts, inline styles & whitelisted CDNs
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: [
+                    "'self'",
+                    "'unsafe-inline'",
+                    "https://cdn.jsdelivr.net",
+                    "https://accounts.google.com"
+                ],
+                scriptSrcAttr: ["'unsafe-inline'"],
+                styleSrc: [
+                    "'self'",
+                    "'unsafe-inline'",
+                    "https://fonts.googleapis.com",
+                    "https://cdnjs.cloudflare.com"
+                ],
+                fontSrc: [
+                    "'self'",
+                    "https://fonts.gstatic.com",
+                    "https://cdnjs.cloudflare.com",
+                    "data:"
+                ],
+                imgSrc: ["'self'", "data:", "https:"],
+                connectSrc: [
+                    "'self'",
+                    "https://accounts.google.com"
+                ],
+                frameSrc: [
+                    "'self'",
+                    "https://accounts.google.com"
+                ],
+                objectSrc: ["'none'"],
+                upgradeInsecureRequests: config.NODE_ENV === "production" ? [] : null
+            }
+        },
+        crossOriginEmbedderPolicy: false
+    })
+);
+
+// Hardened CORS Configuration
+// In production: strictly allow only comma-separated origins from FRONTEND_URL / CORS_ORIGIN
+// (Wildcard allowances for cloud providers removed)
+const parseOrigins = (str) => {
+    if (!str) return [];
+    return str.split(",").map((s) => s.trim()).filter(Boolean);
+};
+
+const allowedProductionOrigins = [
+    ...parseOrigins(config.FRONTEND_URL),
+    ...parseOrigins(config.CORS_ORIGIN)
+];
+
+const devOrigins = [
     "http://localhost:3000",
     "http://localhost:5000",
     "http://localhost:5500",
@@ -47,44 +115,43 @@ const allowedOrigins = [
     "http://127.0.0.1:3000",
     "http://127.0.0.1:5500",
     "http://127.0.0.1:5501"
-].filter(Boolean);
+];
 
-app.use(cors({
-    origin: (origin, callback) => {
-        // Allow requests with no origin (e.g. Postman/curl) or 'null' (file:// URLs)
-        if (!origin || origin === "null") return callback(null, true);
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            // Allow requests with no origin (e.g. Postman, curl, server-to-server) or 'null' (file:// URLs)
+            if (!origin || origin === "null") return callback(null, true);
 
-        // Allow all in development or if wildcard is explicitly specified
-        if (process.env.NODE_ENV !== "production" || allowedOrigins.includes("*")) {
-            return callback(null, true);
-        }
+            // In development or test mode, allow local dev origins and configured origins
+            if (config.NODE_ENV !== "production") {
+                return callback(null, true);
+            }
 
-        // Allow configured frontend origin or popular cloud deployment domains (*.netlify.app, *.vercel.app, *.onrender.com, etc.)
-        let hostname = "";
-        try {
-            hostname = new URL(origin).hostname;
-        } catch (_) {}
+            // In production, strictly match configured origins
+            if (allowedProductionOrigins.includes(origin) || allowedProductionOrigins.includes("*")) {
+                return callback(null, true);
+            }
 
-        const isAllowedCloudDomain = /\.(netlify\.app|vercel\.app|onrender\.com|railway\.app|koyeb\.app|github\.io)$/.test(hostname);
-        if (allowedOrigins.includes(origin) || isAllowedCloudDomain) {
-            return callback(null, true);
-        }
+            return callback(new Error(`CORS policy blocked access from origin: ${origin}`));
+        },
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"]
+    })
+);
 
-        return callback(new Error(`CORS policy blocked access from origin: ${origin}`));
-    },
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-}));
+// Parse incoming JSON payloads with 100kb body limit
+app.use(express.json({ limit: "100kb" }));
 
-// Parse incoming JSON payloads
-app.use(express.json());
+// Parse incoming URL-encoded form data with 100kb limit
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
-// Parse incoming URL-encoded form data
-app.use(express.urlencoded({ extended: true }));
+// General rate limiter for all /api endpoints (300 requests / 15 minutes)
+app.use("/api", apiLimiter);
 
 // Lightweight request logging for development (silenced in test mode)
 app.use((req, res, next) => {
-    if (process.env.NODE_ENV !== "test") {
+    if (config.NODE_ENV !== "test") {
         console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);
     }
     next();
@@ -127,7 +194,7 @@ app.get("/api/health", (req, res) => {
 
 // Ensure database connection for serverless invocations (e.g. Vercel)
 app.use(async (req, res, next) => {
-    if (mongoose.connection.readyState === 0 && process.env.MONGO_URI) {
+    if (mongoose.connection.readyState === 0 && MONGO_URI) {
         try {
             await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 });
         } catch (e) {
@@ -145,6 +212,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/budgets", budgetRoutes);
 app.use("/api/savings-goal", savingsGoalRoutes);
+app.use("/api/splits", splitRoutes);
+app.use("/api/debts", debtRoutes);
+app.use("/api/insights", insightRoutes);
+app.use("/api/ai", aiRoutes);
 
 // ==========================================
 // 4. 404 Route Not Found Handler
@@ -187,7 +258,7 @@ async function startServer() {
         console.warn(`⚠️ [MongoDB] Could not connect to '${MONGO_URI}': ${err.message}`);
 
         // If local MongoDB isn't running and not in production, automatically fall back to in-memory database
-        if (process.env.NODE_ENV !== "production") {
+        if (config.NODE_ENV !== "production") {
             try {
                 console.log("⚡ [MongoDB] Starting embedded in-memory MongoDB server for local development...");
                 const { MongoMemoryServer } = require("mongodb-memory-server");
@@ -241,7 +312,7 @@ async function startServer() {
 }
 
 // Only auto-connect and listen when running directly as a standalone server (not in tests or Vercel serverless)
-if (process.env.NODE_ENV !== "test" && !process.env.VERCEL) {
+if (config.NODE_ENV !== "test" && !process.env.VERCEL) {
     startServer();
 }
 

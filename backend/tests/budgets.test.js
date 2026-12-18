@@ -6,14 +6,12 @@ describe("Budgets API - CRUD and Limits Tests", () => {
     let token;
 
     beforeEach(async () => {
-        const res = await request(app)
-            .post("/api/auth/register")
-            .send({
-                name: "Budget User",
-                email: "budgetuser@example.com",
-                password: "password123"
-            });
-        token = res.body.token;
+        const bUser = await createTestUser({
+            name: "Budget User",
+            email: "budgetuser@example.com",
+            phone: "+919876543203"
+        });
+        token = bUser.token;
     });
 
     describe("GET /api/budgets", () => {

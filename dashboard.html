@@ -14,6 +14,13 @@
         href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
 
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563EB">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon-192.svg">
+
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
@@ -95,6 +102,12 @@
                         <span>Budgets</span>
                     </a>
                 </li>
+                <li class="menu-item" data-target="splits-debts-view">
+                    <a>
+                        <i class="fa-solid fa-handshake"></i>
+                        <span>Splits & Debts</span>
+                    </a>
+                </li>
                 <li class="menu-item" data-target="ai-view">
                     <a>
                         <i class="fa-solid fa-robot"></i>
@@ -125,16 +138,30 @@
 
             <!-- Desktop Header -->
             <header class="dashboard-header">
-                <div>
+                <div class="header-title-block">
                     <h1 id="greetingDisplay">Hello, <span>Welcome Back</span></h1>
-                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Real-time wealth management and AI financial insights.</p>
+                    <div class="header-meta-row">
+                        <p class="header-subtitle">Real-time wealth management and AI financial insights.</p>
+                        <div class="db-status-pill connected" id="dbStatusPill" title="Backend Database Status">
+                            <span class="db-dot"></span>
+                            <span id="dbStatusText">MongoDB Live</span>
+                        </div>
+                        <div class="header-date" title="Today's Date">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span id="currentDateDisplay">July 11, 2026</span>
+                        </div>
+                    </div>
                 </div>
                 <div class="header-right">
-                    <div class="db-status-pill connected" id="dbStatusPill" title="Backend Database Status">
-                        <span class="db-dot"></span>
-                        <span id="dbStatusText">MongoDB Live</span>
-                    </div>
-                    <button class="theme-accent-btn" id="themeAccentBtn" title="Switch Theme Accent (Sapphire, Emerald, Cyberpunk)">
+                    <button class="install-app-btn" id="installAppBtn" title="Install FinNest on Phone or PC" style="display: none;">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>Install App</span>
+                    </button>
+                    <button class="quick-add-header-btn" id="quickAddTxnBtn" title="Log a new transaction">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Quick Add</span>
+                    </button>
+                    <button class="theme-accent-btn" id="themeAccentBtn" title="Switch Theme Accent (Sapphire, Emerald, Cyberpunk)" aria-label="Switch Theme Accent">
                         <i class="fa-solid fa-palette"></i>
                         <span class="theme-dot" id="headerThemeDot"></span>
                     </button>
@@ -142,11 +169,10 @@
                         <i class="fa-solid fa-coins"></i>
                         <span id="currentCurrencyBadge">INR (₹)</span>
                     </button>
-                    <div class="header-date" id="currentDateDisplay"><i class="fa-regular fa-calendar" style="margin-right:6px; opacity:0.75;"></i>July 11, 2026</div>
-                    <div class="notify-bell" id="bellBtn" title="Budget Alerts & Notifications">
+                    <button class="notify-bell" id="bellBtn" title="Budget Alerts & Notifications" aria-label="Notifications">
                         <i class="fa-solid fa-bell"></i>
                         <div class="notify-dot"></div>
-                    </div>
+                    </button>
                 </div>
             </header>
 
@@ -158,7 +184,7 @@
                     <div class="summary-card balance">
                         <div class="card-label">
                             <span>Total Balance</span>
-                            <i class="fa-solid fa-wallet"></i>
+                            <span class="summary-icon-badge balance"><i class="fa-solid fa-wallet"></i></span>
                         </div>
                         <h2 id="totalBalanceVal">₹1,24,500</h2>
                         <p class="summary-sub" id="balanceHealthSub">Net Wealth Index</p>
@@ -166,7 +192,7 @@
                     <div class="summary-card income">
                         <div class="card-label">
                             <span>Monthly Income</span>
-                            <i class="fa-solid fa-circle-arrow-up"></i>
+                            <span class="summary-icon-badge income"><i class="fa-solid fa-circle-arrow-up"></i></span>
                         </div>
                         <h2 id="monthlyIncomeVal">₹82,500</h2>
                         <p class="summary-sub" id="incomeCountSub">Total earnings logged</p>
@@ -174,7 +200,7 @@
                     <div class="summary-card expense">
                         <div class="card-label">
                             <span>Monthly Expenses</span>
-                            <i class="fa-solid fa-circle-arrow-down"></i>
+                            <span class="summary-icon-badge expense"><i class="fa-solid fa-circle-arrow-down"></i></span>
                         </div>
                         <h2 id="monthlyExpenseVal">₹28,000</h2>
                         <p class="summary-sub" id="expenseCountSub">Total spending logged</p>
@@ -182,13 +208,13 @@
                     <div class="summary-card savings-goal-card">
                         <div class="card-label">
                             <span id="overviewGoalTitle">Savings Goal</span>
-                            <button class="goal-quick-btn" id="editGoalBtn" title="Configure Goal">
+                            <button class="goal-quick-btn" id="editGoalBtn" title="Configure Goal" aria-label="Configure Savings Goal">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
                         </div>
-                        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+                        <div class="goal-metrics-row">
                             <h2 id="overviewGoalPct">72%</h2>
-                            <span style="font-size:12px; color:var(--text-muted);" id="overviewGoalValues">₹72,000 / ₹1,00,000</span>
+                            <span class="goal-values-text" id="overviewGoalValues">₹72,000 / ₹1,00,000</span>
                         </div>
                         <div class="goal-mini-bar">
                             <div class="goal-mini-fill" id="overviewGoalFill" style="width: 72%;"></div>
@@ -196,6 +222,47 @@
                         <button class="goal-contribute-btn" id="contributeGoalBtn">
                             <i class="fa-solid fa-piggy-bank"></i> Add Funds to Goal
                         </button>
+                    </div>
+                </div>
+
+                <!-- Safe-to-Spend, Financial Health Score & Upcoming Bills Radar -->
+                <div class="insights-radar-row">
+                    <div class="widget-card safe-spend-card" id="safeToSpendCard">
+                        <div class="widget-header">
+                            <div>
+                                <h3><i class="fa-solid fa-shield-halved" style="color:var(--accent-primary);"></i> Safe-to-Spend & Health</h3>
+                                <span style="font-size: 12px; color: var(--text-muted);" id="safeToSpendSub">Calculating daily allowance...</span>
+                            </div>
+                            <div class="health-score-pill" id="healthScoreBadge" title="Monthly Financial Health Score">
+                                <span class="health-score-num">--</span>
+                                <span class="health-score-label">/ 100</span>
+                            </div>
+                        </div>
+                        <div class="safe-spend-hero">
+                            <div class="safe-spend-metric">
+                                <span class="safe-spend-caption">Safe-to-Spend Today</span>
+                                <strong class="safe-spend-value" id="safeToSpendVal">₹0</strong>
+                            </div>
+                            <button class="action-btn-outline" id="exportPdfReportBtn" title="Print / Save Monthly PDF Report">
+                                <i class="fa-solid fa-file-pdf"></i> Monthly PDF
+                            </button>
+                        </div>
+                        <div class="health-pillars-grid" id="healthPillarsRow"></div>
+                    </div>
+
+                    <div class="widget-card upcoming-bills-card" id="upcomingBillsCard">
+                        <div class="widget-header">
+                            <div>
+                                <h3><i class="fa-solid fa-radar" style="color:#F59E0B;"></i> Upcoming Bills Radar (14d)</h3>
+                                <span style="font-size: 12px; color: var(--text-muted);">Recurring bills & upcoming EMIs</span>
+                            </div>
+                            <button class="action-btn-outline" id="sendAlertDigestBtn" title="Trigger Email/SMS Budget & Bill Digest">
+                                <i class="fa-solid fa-paper-plane"></i> Send Alerts
+                            </button>
+                        </div>
+                        <div class="upcoming-bills-list" id="upcomingBillsList">
+                            <div class="empty-inline-state">No upcoming recurring bills or EMIs in the next 14 days.</div>
+                        </div>
                     </div>
                 </div>
 
@@ -251,12 +318,23 @@
                     <div class="widget-card">
                         <div class="widget-header">
                             <h3>Transaction Manager</h3>
-                            <span style="font-size: 13px; color: var(--text-muted);">Log transactions to update balance</span>
+                            <span style="font-size: 13px; color: var(--text-muted);">Log manually or paste a UPI/bank SMS</span>
+                        </div>
+
+                        <!-- 1-Second UPI / Bank SMS Quick Parser -->
+                        <div class="sms-quick-bar">
+                            <input type="text" id="smsQuickInput" placeholder="Paste UPI/Bank SMS (e.g. Rs.420 debited via UPI to Zomato)..." autocomplete="off">
+                            <button type="button" class="sms-parse-btn" id="smsParseBtn" title="Auto-fill transaction form">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Parse
+                            </button>
+                            <button type="button" class="sms-log-btn" id="smsQuickLogBtn" title="Parse and save immediately">
+                                <i class="fa-solid fa-bolt"></i> 1-Click Log
+                            </button>
                         </div>
 
                         <!-- Add Transaction Form -->
                         <form class="transaction-form" id="addTransactionForm">
-                            <div class="form-group" style="position:relative;">
+                            <div class="form-group txn-title-group" style="position:relative;">
                                 <input type="text" id="txnTitle" placeholder="Title (e.g. Netflix, Salary, Rent)" required autocomplete="off" class="cyber-input">
                                 <div id="smartCategoryPill" class="smart-detection-pill" style="display:none;">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i> <span id="smartCategoryPillText">Auto-detected Category</span>
@@ -273,34 +351,41 @@
                                     <option value="other">Other / Misc</option>
                                 </select>
                             </div>
-                            <div class="form-group select-pill-wrap">
-                                <select id="txnType" required class="dash-select">
-                                    <option value="expense">Expense</option>
-                                    <option value="income">Income</option>
-                                </select>
+                            <div class="form-group">
+                                <div class="type-segment-group" id="txnTypeSegment" role="group" aria-label="Transaction Type">
+                                    <button type="button" class="type-seg-btn active expense" data-type="expense">
+                                        <i class="fa-solid fa-arrow-trend-down"></i> Expense
+                                    </button>
+                                    <button type="button" class="type-seg-btn income" data-type="income">
+                                        <i class="fa-solid fa-arrow-trend-up"></i> Income
+                                    </button>
+                                </div>
+                                <input type="hidden" id="txnType" value="expense">
                             </div>
                             <div class="form-group">
                                 <input type="number" id="txnAmount" placeholder="Amount" required min="1" step="any" class="cyber-input">
                             </div>
-                            <div class="recurring-toggle-row">
-                                <label class="cyber-switch-label">
-                                    <span class="cyber-switch">
-                                        <input type="checkbox" id="txnIsRecurring">
-                                        <span class="cyber-slider"></span>
-                                    </span>
-                                    <span class="switch-text"><i class="fa-solid fa-repeat"></i> Recurring Payment</span>
-                                </label>
-                                <div class="select-pill-wrap" style="width: auto;">
-                                    <select id="txnRecurringInterval" class="dash-select" style="display:none; padding: 7px 32px 7px 12px; font-size:12px;">
-                                        <option value="monthly" selected>Monthly</option>
-                                        <option value="weekly">Weekly</option>
-                                        <option value="yearly">Yearly</option>
-                                    </select>
+                            <div class="txn-form-footer">
+                                <div class="recurring-toggle-row">
+                                    <label class="cyber-switch-label">
+                                        <span class="cyber-switch">
+                                            <input type="checkbox" id="txnIsRecurring">
+                                            <span class="cyber-slider"></span>
+                                        </span>
+                                        <span class="switch-text"><i class="fa-solid fa-repeat"></i> Recurring</span>
+                                    </label>
+                                    <div class="select-pill-wrap" style="width: auto; min-width: 110px;">
+                                        <select id="txnRecurringInterval" class="dash-select" style="display:none; padding: 7px 32px 7px 12px; font-size:12px;">
+                                            <option value="monthly" selected>Monthly</option>
+                                            <option value="weekly">Weekly</option>
+                                            <option value="yearly">Yearly</option>
+                                        </select>
+                                    </div>
                                 </div>
+                                <button type="submit" class="add-txn-btn cyber-btn">
+                                    <i class="fa-solid fa-plus"></i> Add Transaction
+                                </button>
                             </div>
-                            <button type="submit" class="add-txn-btn cyber-btn">
-                                <i class="fa-solid fa-plus"></i> Add Transaction
-                            </button>
                         </form>
 
                         <!-- Recent Transactions Header -->
@@ -341,9 +426,13 @@
                             <span style="font-size: 13px; color: var(--text-muted);">In-depth breakdown of cashflow, spending distribution, and habits</span>
                         </div>
                         <div class="stats-badge-group">
+                            <button class="action-btn-outline" id="exportPdfAnalyticsBtn" title="Print / Save Monthly PDF Report">
+                                <i class="fa-solid fa-file-pdf"></i> Export PDF Report
+                            </button>
                             <span class="badge-pill" id="analyticsTxnCount">6 Logged Records</span>
                         </div>
                     </div>
+                    <div class="health-breakdown-card" id="healthBreakdownCard"></div>
 
                     <!-- KPI Highlights Row -->
                     <div class="analytics-kpi-grid">
@@ -404,6 +493,9 @@
                             <span style="font-size: 13px; color: var(--text-muted);">Search, filter, edit, and export your transaction records</span>
                         </div>
                         <div class="txn-actions-toolbar">
+                            <button class="action-btn-outline" id="openImportCsvBtn" title="Import bank statement or FinNest CSV">
+                                <i class="fa-solid fa-file-arrow-up"></i> Import CSV
+                            </button>
                             <button class="action-btn-outline" id="exportTxnBtn" title="Export transactions as CSV file">
                                 <i class="fa-solid fa-file-arrow-down"></i> Export CSV
                             </button>
@@ -587,20 +679,20 @@
                     <div class="ai-advisor-container">
                         <!-- Predefined prompts suggestions -->
                         <div class="ai-suggestions-row" id="aiSuggestions">
-                            <button class="suggestion-chip" data-prompt="Analyze my spending habits">
-                                🔍 Analyze habits
+                            <button class="suggestion-chip" data-prompt="Can I afford ₹5,000 today?">
+                                💳 Safe-to-Spend Check
                             </button>
-                            <button class="suggestion-chip" data-prompt="Am I within my food budget?">
-                                🍔 Food Budget
+                            <button class="suggestion-chip" data-prompt="What are my upcoming bills?">
+                                📅 Upcoming Bills
+                            </button>
+                            <button class="suggestion-chip" data-prompt="How is my health score?">
+                                🏆 Health Score
+                            </button>
+                            <button class="suggestion-chip" data-prompt="How fast can I pay off my debt?">
+                                📉 Debt Payoff Plan
                             </button>
                             <button class="suggestion-chip" data-prompt="Forecast my savings">
                                 📈 Forecast savings
-                            </button>
-                            <button class="suggestion-chip" data-prompt="How am I doing financially?">
-                                🏆 Monthly summary
-                            </button>
-                            <button class="suggestion-chip" data-prompt="Give me actionable advice to cut bills">
-                                💡 Cut bills advice
                             </button>
                         </div>
 
@@ -623,8 +715,182 @@
                 </div>
             </section>
 
+            <!-- ================= VIEW 6: SPLITS & DEBTS ================= -->
+            <section class="content-section" id="splits-debts-view">
+                <div class="overview-analytics-row">
+                    <!-- Shared Expenses / Bill Splits -->
+                    <div class="widget-card">
+                        <div class="widget-header">
+                            <div>
+                                <h3><i class="fa-solid fa-users" style="color:var(--accent-primary);"></i> Shared Bills & Splits</h3>
+                                <span style="font-size: 13px; color: var(--text-muted);">Split dinners, trips, and rent with friends</span>
+                            </div>
+                        </div>
+
+                        <div class="splits-summary-grid">
+                            <div class="split-stat-box positive">
+                                <span>Owed to You</span>
+                                <strong id="splitOwedToMeVal">₹0</strong>
+                            </div>
+                            <div class="split-stat-box negative">
+                                <span>You Owe</span>
+                                <strong id="splitIOweVal">₹0</strong>
+                            </div>
+                            <div class="split-stat-box neutral">
+                                <span>Net Split Balance</span>
+                                <strong id="splitNetVal">₹0</strong>
+                            </div>
+                        </div>
+
+                        <form class="transaction-form" id="addSplitForm" style="margin-top: 16px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Expense Title</label>
+                                    <input type="text" id="splitTitle" placeholder="e.g., Goa Trip Dinner" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Total Amount</label>
+                                    <input type="number" id="splitTotalAmount" min="1" step="0.01" placeholder="2400" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Participants (comma separated)</label>
+                                    <input type="text" id="splitParticipants" placeholder="Rohan, Priya, Ankit" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Paid By</label>
+                                    <select id="splitPaidBy">
+                                        <option value="me">I Paid (Others owe me)</option>
+                                        <option value="other">Someone Else Paid (I owe)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <select id="splitCategory">
+                                        <option value="food">Food & Dining</option>
+                                        <option value="bills">Rent & Bills</option>
+                                        <option value="transport">Travel & Transport</option>
+                                        <option value="entertainment">Entertainment</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="display:flex; align-items:flex-end;">
+                                    <button type="submit" class="btn-primary-gradient" style="width:100%;">
+                                        <i class="fa-solid fa-plus"></i> Split Equally
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="splits-list" id="splitsList"></div>
+                    </div>
+
+                    <!-- Debt & EMI Payoff Planner -->
+                    <div class="widget-card">
+                        <div class="widget-header">
+                            <div>
+                                <h3><i class="fa-solid fa-landmark" style="color:#F59E0B;"></i> Debt & EMI Payoff Planner</h3>
+                                <span style="font-size: 13px; color: var(--text-muted);">Avalanche vs Snowball comparison & monthly EMI tracking</span>
+                            </div>
+                        </div>
+
+                        <div class="splits-summary-grid" style="grid-template-columns: repeat(2, 1fr);">
+                            <div class="split-stat-box negative">
+                                <span>Total Remaining Debt</span>
+                                <strong id="debtTotalRemainingVal">₹0</strong>
+                            </div>
+                            <div class="split-stat-box neutral">
+                                <span>Total Monthly EMI</span>
+                                <strong id="debtMonthlyEmiVal">₹0</strong>
+                            </div>
+                        </div>
+
+                        <div class="debt-strategy-banner" id="debtStrategyBanner">
+                            Add a loan, credit card, or EMI below to compare Avalanche vs. Snowball payoff timelines.
+                        </div>
+
+                        <form class="transaction-form" id="addDebtForm" style="margin-top: 12px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Loan / Card Name</label>
+                                    <input type="text" id="debtName" placeholder="e.g., HDFC Car Loan" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Type</label>
+                                    <select id="debtType">
+                                        <option value="emi">EMI</option>
+                                        <option value="loan">Personal / Auto Loan</option>
+                                        <option value="credit_card">Credit Card</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Remaining Balance</label>
+                                    <input type="number" id="debtRemaining" min="1" step="0.01" placeholder="120000" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Interest Rate (% APR)</label>
+                                    <input type="number" id="debtRate" min="0" max="100" step="0.1" placeholder="11.5" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Monthly EMI</label>
+                                    <input type="number" id="debtEmi" min="1" step="0.01" placeholder="5500" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Due Day (1-28)</label>
+                                    <input type="number" id="debtDueDay" min="1" max="28" value="5" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary-gradient" style="width:100%;">
+                                <i class="fa-solid fa-plus"></i> Add Debt / EMI
+                            </button>
+                        </form>
+
+                        <div class="debts-list" id="debtsList"></div>
+                    </div>
+                </div>
+            </section>
+
         </main>
     </div>
+
+    <!-- CSV Import Modal -->
+    <div class="modal-backdrop" id="importCsvModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-csv" style="color:var(--accent-primary);"></i> Import Bank / CSV Statement</h3>
+                <button class="modal-close" id="closeImportCsvModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                    Upload a <code>.csv</code> file or paste rows below. Supports FinNest exports as well as standard bank CSVs with Date, Narration/Description, Debit, Credit, or Amount columns.
+                </p>
+                <div class="modal-field">
+                    <label>Choose CSV File</label>
+                    <input type="file" id="importCsvFileInput" accept=".csv,text/csv">
+                </div>
+                <div class="modal-field">
+                    <label>Or Paste CSV Rows</label>
+                    <textarea id="importCsvTextarea" rows="6" placeholder="Date,Title,Category,Type,Amount&#10;2026-04-01,Swiggy Dinner,food,expense,450"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelImportCsvBtn">Cancel</button>
+                    <button type="button" class="btn-primary-gradient" id="importCsvConfirmBtn">
+                        <i class="fa-solid fa-file-import"></i> Import Transactions
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printable Monthly Financial Report Sheet (Visible in @media print) -->
+    <div class="print-report-sheet" id="printReportSheet" aria-hidden="true"></div>
 
     <!-- ================= EDIT TRANSACTION MODAL ================= -->
     <div class="dash-modal-backdrop" id="editTxnModal" style="display:none;">
@@ -754,6 +1020,81 @@
                     <label>Email Address</label>
                     <input type="email" id="settingsEmailInput" required>
                 </div>
+
+                <!-- Phone Number Section -->
+                <div class="modal-field" id="settingsPhoneSection">
+                    <label>Phone Number</label>
+                    <div id="settingsPhoneDisplayRow" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.14); border-radius:12px; padding:10px 14px; min-height:46px; box-sizing:border-box;">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <i class="fa-solid fa-mobile-screen-button" style="color:#60A5FA; font-size:15px;"></i>
+                            <span id="settingsMaskedPhone" style="font-weight:600; font-size:14px; letter-spacing:0.5px;"></span>
+                            <span id="settingsPhoneStatusBadge" class="phone-status-badge verified" style="display:none;">
+                                <i class="fa-solid fa-circle-check"></i> Verified
+                            </span>
+                            <span id="settingsNoPhoneText" style="color:var(--text-muted); font-size:13px; display:none;">No phone linked</span>
+                        </div>
+                        <div id="settingsPhoneActionBtns" style="display:flex; align-items:center; gap:8px;">
+                            <button type="button" class="btn-subtle-sm" id="changePhoneBtn" title="Change phone number" style="display:none;">
+                                <i class="fa-solid fa-pen"></i> Change
+                            </button>
+                            <button type="button" class="btn-danger-sm" id="removePhoneBtn" title="Remove phone number" style="display:none;">
+                                <i class="fa-solid fa-trash-can"></i> Remove
+                            </button>
+                            <button type="button" class="btn-subtle-sm" id="addPhoneBtn" title="Add phone number" style="display:none;">
+                                <i class="fa-solid fa-plus"></i> Add Phone
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Flow: Add or Change Phone (Step 1: Enter Number) -->
+                    <div id="settingsPhoneStep1" style="display:none; background:rgba(15,23,42,0.9); border:1px solid rgba(96,165,250,0.3); border-radius:12px; padding:14px; margin-top:8px;">
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
+                            Enter 10-digit mobile number for SMS verification:
+                        </p>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:10px; padding:0 10px; height:40px; color:#60a5fa; font-weight:600; font-size:13px;">
+                                +91
+                            </div>
+                            <input type="tel" id="settingsNewPhoneInput" placeholder="9876543210" inputmode="numeric" maxlength="15" style="flex:1; min-width:140px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#fff; padding:8px 12px; font-size:14px; height:40px; box-sizing:border-box;">
+                            <button type="button" id="settingsSendPhoneOtpBtn" class="btn-save" style="padding:8px 14px; font-size:13px; height:40px; white-space:nowrap;">
+                                <span>Send Code</span>
+                            </button>
+                            <button type="button" id="settingsCancelPhoneStep1Btn" class="btn-cancel" style="padding:8px 12px; font-size:13px; height:40px;">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Flow: Add or Change Phone (Step 2: Enter Code with Resend Countdown) -->
+                    <div id="settingsPhoneStep2" style="display:none; background:rgba(15,23,42,0.9); border:1px solid rgba(16,185,129,0.35); border-radius:12px; padding:14px; margin-top:8px;">
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
+                            Verification code sent to <strong id="settingsTargetPhoneText" style="color:#60a5fa;"></strong>
+                        </p>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <input type="text" id="settingsPhoneOtpInput" placeholder="6-digit code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="width:130px; text-align:center; letter-spacing:4px; font-weight:700; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#fff; padding:8px 12px; font-size:15px; height:40px; box-sizing:border-box;">
+                            <button type="button" id="settingsVerifyPhoneOtpBtn" class="btn-save" style="padding:8px 16px; font-size:13px; height:40px; background:linear-gradient(135deg,#059669,#10b981); white-space:nowrap;">
+                                <span>Verify Code</span>
+                            </button>
+                            <button type="button" id="settingsResendPhoneOtpBtn" class="btn-cancel" style="padding:8px 12px; font-size:12px; height:40px; color:#60a5fa;" disabled>
+                                Resend (60s)
+                            </button>
+                            <button type="button" id="settingsCancelPhoneStep2Btn" class="btn-cancel" style="padding:8px 12px; font-size:13px; height:40px;">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Flow: Remove Phone (Prompt for Current Password) -->
+                    <div id="settingsRemovePhoneContainer" style="display:none; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:12px; padding:14px; margin-top:8px;">
+                        <p style="font-size:12px; color:#fca5a5; margin-bottom:8px;">
+                            <i class="fa-solid fa-lock" style="margin-right:4px;"></i> Enter your current password to remove your phone number:
+                        </p>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <input type="password" id="removePhonePassInput" placeholder="Current password" style="flex:1; min-width:150px; background:rgba(255,255,255,0.06); border:1px solid rgba(239,68,68,0.3); border-radius:10px; color:#fff; padding:8px 12px; font-size:13px; height:40px; box-sizing:border-box;">
+                            <button type="button" id="confirmRemovePhoneBtn" class="btn-danger-outline" style="padding:8px 14px; font-size:13px; height:40px; white-space:nowrap;">
+                                <span>Confirm Remove</span>
+                            </button>
+                            <button type="button" id="cancelRemovePhoneBtn" class="btn-cancel" style="padding:8px 12px; font-size:13px; height:40px;">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="modal-field">
                     <label>Preferred Currency</label>
                     <select id="settingsCurrencySelect">
@@ -764,9 +1105,28 @@
                     </select>
                 </div>
                 <div class="modal-divider"></div>
-                <h4 style="font-size:14px; color:var(--text-muted); margin-bottom:8px;">Change Password (Optional)</h4>
+                <h4 style="font-size:14px; color:var(--text-muted); margin-bottom:8px;">Proactive Alerts & Reminders</h4>
+                <div class="alert-prefs-box">
+                    <label class="alert-pref-toggle">
+                        <input type="checkbox" id="prefEmailAlerts" checked>
+                        <span>Email alerts when budgets reach 80% or bills are due soon</span>
+                    </label>
+                    <label class="alert-pref-toggle">
+                        <input type="checkbox" id="prefSmsReminders">
+                        <span>SMS reminders for upcoming EMIs & recurring bills</span>
+                    </label>
+                    <button type="button" class="action-btn-outline" id="testAlertsSettingsBtn" style="margin-top:8px; width:100%;">
+                        <i class="fa-solid fa-bell-concierge"></i> Send Digest Now
+                    </button>
+                </div>
+                <div class="modal-divider"></div>
+                <h4 style="font-size:14px; color:var(--text-muted); margin-bottom:8px;">Security Verification & Password</h4>
                 <div class="modal-field">
-                    <label>New Password</label>
+                    <label>Current Password <span style="font-size:11px; color:var(--text-muted);">(Required if changing email or password)</span></label>
+                    <input type="password" id="settingsCurrentPassInput" placeholder="Enter current password to verify">
+                </div>
+                <div class="modal-field">
+                    <label>New Password <span style="font-size:11px; color:var(--text-muted);">(Min 8 chars with letter & number)</span></label>
                     <input type="password" id="settingsNewPassInput" placeholder="Leave blank to keep unchanged">
                 </div>
                 <div class="modal-actions" style="justify-content:space-between;">

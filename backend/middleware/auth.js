@@ -37,9 +37,9 @@ const authMiddleware = (req, res, next) => {
             });
         }
 
-        // Verify token with secret key
-        const secret = process.env.JWT_SECRET || "fallback_dev_secret_key";
-        const decoded = jwt.verify(token, secret);
+        // Verify token with secret key from config module
+        const config = require("../config/env");
+        const decoded = jwt.verify(token, config.JWT_SECRET);
 
         // Attach user info (id, email, name) to request object
         req.user = decoded;

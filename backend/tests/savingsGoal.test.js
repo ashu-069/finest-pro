@@ -5,14 +5,12 @@ describe("Savings Goal API - CRUD and Contribution Tests", () => {
     let token;
 
     beforeEach(async () => {
-        const res = await request(app)
-            .post("/api/auth/register")
-            .send({
-                name: "Savings User",
-                email: "savingsuser@example.com",
-                password: "password123"
-            });
-        token = res.body.token;
+        const sUser = await createTestUser({
+            name: "Savings User",
+            email: "savingsuser@example.com",
+            phone: "+919876543204"
+        });
+        token = sUser.token;
     });
 
     describe("GET /api/savings-goal", () => {

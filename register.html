@@ -5,10 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinNest | Secure Registration</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563EB">
+    <link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/auth.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -43,35 +46,89 @@
             <p>Your smart finance companion. Invest smarter. Save better. Grow faster.</p>
 
             <div class="cards-collage">
-                <div class="bank-card">
-                    <div class="card-bg"></div>
-                    <div class="shine"></div>
-                    <div class="chip"></div>
-                    <div class="wireless">
-                        <i class="fa-solid fa-wifi"></i>
-                    </div>
-                    <div class="brand">FinNest</div>
-                    <div class="amount"><span id="balanceCounter">124500</span></div>
-                    <div class="number">4532 •••• •••• 2408</div>
-                    <div class="holder">
-                        <div>
-                            <small>Card Holder</small>
-                            <h4 id="cardHolderName">Ashutosh Pandey</h4>
+                <div class="bank-card-scene" title="Hover to tilt or click to flip card">
+                    <div class="bank-card" id="showcaseBankCard" role="button" tabindex="0" aria-label="Interactive 3D FinNest Metallic Card - click to flip">
+                        <!-- FRONT FACE -->
+                        <div class="bank-card-face bank-card-front">
+                            <div class="card-noise-dots"></div>
+                            <div class="card-metallic-sheen"></div>
+
+                            <svg class="card-sculpted-ring" viewBox="0 0 260 220" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="ringMetalAReg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.72" />
+                                        <stop offset="32%" stop-color="#64748b" stop-opacity="0.55" />
+                                        <stop offset="70%" stop-color="#1e3a5f" stop-opacity="0.85" />
+                                        <stop offset="100%" stop-color="#091326" stop-opacity="0.95" />
+                                    </linearGradient>
+                                    <linearGradient id="ringMetalBReg" x1="100%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.65" />
+                                        <stop offset="45%" stop-color="#334155" stop-opacity="0.7" />
+                                        <stop offset="100%" stop-color="#070f20" stop-opacity="0.96" />
+                                    </linearGradient>
+                                    <linearGradient id="ringRimReg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.85" />
+                                        <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.4" />
+                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.2" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M98,28 A86,86 0 0,1 232,102 L195,108 A50,50 0 0,0 116,64 Z" fill="url(#ringMetalAReg)" stroke="url(#ringRimReg)" stroke-width="1.2" />
+                                <path d="M236,112 A86,86 0 0,1 142,202 L145,164 A50,50 0 0,0 198,116 Z" fill="url(#ringMetalBReg)" stroke="url(#ringRimReg)" stroke-width="1.1" />
+                                <path d="M130,204 A86,86 0 0,1 56,92 L92,102 A50,50 0 0,0 135,165 Z" fill="url(#ringMetalAReg)" stroke="url(#ringRimReg)" stroke-width="1.2" />
+                                <circle cx="145" cy="115" r="50" fill="none" stroke="rgba(226,232,240,0.22)" stroke-width="1.5" />
+                            </svg>
+
+                            <div class="card-brand-lockup">
+                                <span class="card-logo-ring" aria-hidden="true"></span>
+                                <span class="brand">FinNest</span>
+                            </div>
+
+                            <div class="card-network-foil">VISA</div>
+
+                            <div class="chip" aria-hidden="true">
+                                <span class="chip-grid"></span>
+                            </div>
+
+                            <div class="card-front-holder">
+                                <small>Card Holder</small>
+                                <span id="cardHolderName" class="card-holder-sync">YOUR NAME</span>
+                            </div>
                         </div>
-                        <div>
-                            <small>Expires</small>
-                            <h4>12 / 29</h4>
+
+                        <!-- BACK FACE -->
+                        <div class="bank-card-face bank-card-back">
+                            <div class="card-metallic-sheen"></div>
+                            <div class="card-holo-stripe"></div>
+
+                            <div class="card-back-body">
+                                <div class="card-back-main">
+                                    <div class="number">4532 8410 9012 2408</div>
+                                    <div class="card-back-holder card-holder-sync">YOUR NAME</div>
+                                </div>
+
+                                <div class="card-back-footer">
+                                    <div class="card-valid-wrap">
+                                        <span class="card-valid-date">12 / 29</span>
+                                        <span class="card-valid-label">VALID<br>THRU</span>
+                                    </div>
+                                    <div class="card-cvc-wrap">
+                                        <span class="card-cvc-code">358</span>
+                                        <span class="card-cvc-label">CVC</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-back-copyright">&copy; 2026 FinNest Financial</div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="mastercard">
-                        <span></span>
-                        <span></span>
                     </div>
                 </div>
 
                 <div class="graph-card">
                     <div class="graph-header">
-                        <span>Portfolio Growth</span>
+                        <div>
+                            <span>Portfolio Growth</span>
+                            <span id="balanceCounter" class="graph-balance-pill">₹1,24,500</span>
+                        </div>
                         <span class="graph-value">+18.4%</span>
                     </div>
                     <svg class="line-chart" viewBox="0 0 400 140">
@@ -93,90 +150,212 @@
             </div>
         </div>
 
-        <!-- RIGHT PANEL - Registration Form -->
+        <!-- RIGHT PANEL - Multi-Step Registration Form -->
         <div class="right-panel">
-            <form id="registerForm" autocomplete="off">
-                <h2 class="login-title">Create Account</h2>
-                <p class="login-subtitle">Join <strong>FinNest</strong> to start tracking, budget planning, and
-                    generating AI insights securely.</p>
+            <div class="signup-flow-wrapper">
+                <div class="mobile-auth-brand"><span>Fin</span>Nest.</div>
 
-                <!-- Full Name -->
-                <div class="input-group">
-                    <input type="text" id="fullname" name="fullname" placeholder=" " required>
-                    <label for="fullname">Full Name</label>
-                    <i class="fa-solid fa-user"></i>
+                <!-- Small Step Indicator: 1 Details, 2 Email, 3 Phone -->
+                <div class="signup-step-indicator" id="signupStepIndicator" aria-label="Registration Progress">
+                    <div class="step-item active" id="stepIndicator1">
+                        <span class="step-num" id="stepNum1">1</span>
+                        <span class="step-label">Details</span>
+                    </div>
+                    <div class="step-divider" id="stepDivider1"></div>
+                    <div class="step-item" id="stepIndicator2">
+                        <span class="step-num" id="stepNum2">2</span>
+                        <span class="step-label">Email</span>
+                    </div>
+                    <div class="step-divider" id="stepDivider2" style="display:none;"></div>
+                    <div class="step-item" id="stepIndicator3" style="display:none;">
+                        <span class="step-num" id="stepNum3">3</span>
+                        <span class="step-label">Phone</span>
+                    </div>
                 </div>
 
-                <!-- Email -->
-                <div class="input-group">
-                    <input type="email" id="email" name="email" placeholder=" " required>
-                    <label for="email">Email Address</label>
-                    <i class="fa-solid fa-envelope"></i>
-                </div>
+                <!-- ========================================== -->
+                <!-- STEP 1: Registration Form (Details)        -->
+                <!-- ========================================== -->
+                <form id="registerForm" autocomplete="off" class="step-form">
+                    <h2 class="login-title">Create Account</h2>
+                    <p class="login-subtitle">Join <strong>FinNest</strong> to start tracking, budget planning, and generating AI insights securely.</p>
 
-                <!-- Password -->
-                <div class="input-group">
-                    <input type="password" id="password" name="password" placeholder=" " required>
-                    <label for="password">Password</label>
-                    <span id="togglePassword">
-                        <i class="fa-solid fa-eye"></i>
-                    </span>
-                </div>
+                    <!-- Full Name -->
+                    <div class="input-group">
+                        <input type="text" id="fullname" name="fullname" placeholder=" " required autocomplete="name">
+                        <label for="fullname">Full Name</label>
+                        <i class="fa-solid fa-user"></i>
+                    </div>
 
-                <!-- Confirm Password -->
-                <div class="input-group">
-                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder=" " required>
-                    <label for="confirmPassword">Confirm Password</label>
-                    <span id="toggleConfirmPassword">
-                        <i class="fa-solid fa-eye"></i>
-                    </span>
-                </div>
+                    <!-- Email -->
+                    <div class="input-group">
+                        <input type="email" id="email" name="email" placeholder=" " required autocomplete="email">
+                        <label for="email">Email Address</label>
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
 
-                <!-- Terms -->
-                <div class="login-options" style="margin-bottom: 25px;">
-                    <label class="remember">
-                        <input type="checkbox" id="terms" required>
-                        <span>I agree to the Terms & Conditions</span>
-                    </label>
-                </div>
+                    <!-- Phone Number (with +91 as default country prefix, numeric input) -->
+                    <div class="input-group phone-input-group">
+                        <div class="phone-wrapper">
+                            <span class="phone-prefix-badge" id="phonePrefixBadge">+91</span>
+                            <input type="tel" id="phone" name="phone" placeholder=" " inputmode="numeric" pattern="[0-9]*" maxlength="15" required autocomplete="tel-national">
+                            <label for="phone">Phone Number (10 digits)</label>
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                    </div>
 
-                <!-- Form Error Message -->
-                <div id="registerError" style="
-                display:none;
-                background:rgba(248,113,113,0.12);
-                border:1px solid rgba(248,113,113,0.4);
-                border-radius:12px;
-                color:#fca5a5;
-                padding:12px 16px;
-                font-size:13px;
-                margin-bottom:14px;
-                align-items:center;
-                gap:8px;
-            ">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span id="registerErrorMsg">Error message</span>
-                </div>
+                    <!-- Password -->
+                    <div class="input-group">
+                        <input type="password" id="password" name="password" placeholder=" " required autocomplete="new-password">
+                        <label for="password">Password</label>
+                        <span id="togglePassword">
+                            <i class="fa-solid fa-eye"></i>
+                        </span>
+                    </div>
+                    <div class="password-hint" id="passwordStrengthHint">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Min 8 characters with at least 1 letter and 1 number</span>
+                    </div>
 
-                <button type="submit" class="login-btn" id="registerSubmitBtn">
-                    <span>Create Account Securely</span>
-                </button>
+                    <!-- Confirm Password -->
+                    <div class="input-group">
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder=" " required autocomplete="new-password">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <span id="toggleConfirmPassword">
+                            <i class="fa-solid fa-eye"></i>
+                        </span>
+                    </div>
 
-                <div class="divider">
-                    <span>OR</span>
-                </div>
+                    <!-- Terms -->
+                    <div class="login-options" style="margin-bottom: 22px;">
+                        <label class="remember">
+                            <input type="checkbox" id="terms" required>
+                            <span>I agree to the Terms & Conditions</span>
+                        </label>
+                    </div>
 
-                <div id="googleBtnContainer" style="display:flex; justify-content:center; width:100%; min-height:44px; margin-bottom:10px;">
-                    <button type="button" class="google-btn" id="googleRegisterBtn">
-                        <i class="fa-brands fa-google"></i>
-                        Register with Google
+                    <!-- Form Error Message (Step 1) -->
+                    <div id="registerError" class="auth-error-banner" style="display:none;" role="alert" aria-live="polite">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="registerErrorMsg">Error message</span>
+                    </div>
+
+                    <button type="submit" class="login-btn" id="registerSubmitBtn">
+                        <span>Create Account Securely</span>
                     </button>
+
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+
+                    <div id="googleBtnContainer" style="display:flex; justify-content:center; width:100%; min-height:44px; margin-bottom:10px;">
+                        <button type="button" class="google-btn" id="googleRegisterBtn">
+                            <i class="fa-brands fa-google"></i>
+                            Register with Google
+                        </button>
+                    </div>
+
+                    <p class="register-text">
+                        Already have an account?
+                        <a href="login.html">Login</a>
+                    </p>
+                </form>
+
+                <!-- ========================================== -->
+                <!-- STEP 2: Verify Your Email                  -->
+                <!-- ========================================== -->
+                <div id="stepEmailContainer" class="step-card" style="display:none;">
+                    <div class="step-card-header" style="text-align:center;">
+                        <div class="step-icon-bubble">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                        </div>
+                        <h2 class="login-title" style="margin-bottom:6px;">Verify your email</h2>
+                        <p class="login-subtitle" id="emailSentMessage" style="margin-bottom:24px; color:#cbd5e1;"></p>
+                    </div>
+
+                    <form id="emailVerifyForm" autocomplete="off">
+                        <div class="input-group otp-group">
+                            <input type="text" id="emailOtpInput" name="emailOtp" placeholder=" " inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required class="otp-input-box">
+                            <label for="emailOtpInput">6-Digit Email Code</label>
+                            <i class="fa-solid fa-key"></i>
+                        </div>
+
+                        <!-- Error feedback for Step 2 -->
+                        <div id="emailOtpError" class="auth-error-banner" style="display:none;" role="alert" aria-live="polite">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="emailOtpErrorMsg">Error message</span>
+                            <button type="button" id="emailStartOverBtn" class="error-action-btn" style="display:none;">Start over</button>
+                        </div>
+
+                        <!-- Rate Limit Warning Banner -->
+                        <div id="emailRateLimitBanner" class="auth-warning-banner" style="display:none;" role="alert">
+                            <i class="fa-solid fa-clock"></i>
+                            <span id="emailRateLimitMsg">Rate limit notice</span>
+                        </div>
+
+                        <button type="submit" class="login-btn" id="verifyEmailBtn">
+                            <span>Verify Email</span>
+                        </button>
+
+                        <div class="step-actions-footer">
+                            <button type="button" class="resend-btn" id="resendEmailBtn" disabled>
+                                Resend code (60s)
+                            </button>
+                            <a href="#" class="step-back-link" id="changeEmailLink">
+                                <i class="fa-solid fa-arrow-left"></i> Change email
+                            </a>
+                        </div>
+                    </form>
                 </div>
 
-                <p class="register-text">
-                    Already have an account?
-                    <a href="login.html">Login</a>
-                </p>
-            </form>
+                <!-- ========================================== -->
+                <!-- STEP 3: Verify Your Phone                  -->
+                <!-- ========================================== -->
+                <div id="stepPhoneContainer" class="step-card" style="display:none;">
+                    <div class="step-card-header" style="text-align:center;">
+                        <div class="step-icon-bubble">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </div>
+                        <h2 class="login-title" style="margin-bottom:6px;">Verify your phone</h2>
+                        <p class="login-subtitle" id="phoneSentMessage" style="margin-bottom:24px; color:#cbd5e1;"></p>
+                    </div>
+
+                    <form id="phoneVerifyForm" autocomplete="off">
+                        <div class="input-group otp-group">
+                            <input type="text" id="phoneOtpInput" name="phoneOtp" placeholder=" " inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required class="otp-input-box">
+                            <label for="phoneOtpInput">6-Digit Phone SMS Code</label>
+                            <i class="fa-solid fa-comment-sms"></i>
+                        </div>
+
+                        <!-- Error feedback for Step 3 -->
+                        <div id="phoneOtpError" class="auth-error-banner" style="display:none;" role="alert" aria-live="polite">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="phoneOtpErrorMsg">Error message</span>
+                            <button type="button" id="phoneStartOverBtn" class="error-action-btn" style="display:none;">Start over</button>
+                        </div>
+
+                        <!-- Rate Limit Warning Banner -->
+                        <div id="phoneRateLimitBanner" class="auth-warning-banner" style="display:none;" role="alert">
+                            <i class="fa-solid fa-clock"></i>
+                            <span id="phoneRateLimitMsg">Rate limit notice</span>
+                        </div>
+
+                        <button type="submit" class="login-btn" id="verifyPhoneBtn">
+                            <span>Verify & Create Account</span>
+                        </button>
+
+                        <div class="step-actions-footer">
+                            <button type="button" class="resend-btn" id="resendPhoneBtn" disabled>
+                                Resend code (60s)
+                            </button>
+                            <a href="#" class="step-back-link" id="changePhoneLink">
+                                <i class="fa-solid fa-arrow-left"></i> Change phone number
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
 
             <!-- Success Toast -->
             <div class="toast" id="registerToast" style="background: rgba(16,185,129,.95);">

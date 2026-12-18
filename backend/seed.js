@@ -1,12 +1,12 @@
+const crypto = require("crypto");
 const User = require("./models/User");
 const Transaction = require("./models/Transaction");
 const Budget = require("./models/Budget");
 const SavingsGoal = require("./models/SavingsGoal");
 
 const DEMO_USER = {
-    name: "Ashutosh Pandey",
-    email: "ashutosh@finnest.com",
-    password: "admin123"
+    name: "Demo User",
+    email: "demo@finnest.app"
 };
 
 const DEFAULT_TRANSACTIONS = [
@@ -38,7 +38,12 @@ async function seedDemoData() {
         let user = await User.findOne({ email: DEMO_USER.email });
         if (!user) {
             console.log("🌱 [Seed] Creating default demo user account...");
-            user = new User(DEMO_USER);
+            user = new User({
+                ...DEMO_USER,
+                password: crypto.randomBytes(32).toString("hex"),
+                emailVerified: true,
+                phoneVerified: false
+            });
             await user.save();
         }
 

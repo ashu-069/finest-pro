@@ -14,98 +14,23 @@ const User = require("../models/User");
 
 describe("Auth API - Registration and Login Tests", () => {
 
-    describe("POST /api/auth/register", () => {
-
-        it("should successfully register a new user and return a JWT token", async () => {
-            const userData = {
-                name: "Ashutosh Sharma",
-                email: "ashutosh@example.com",
-                password: "password123"
-            };
-
-            const res = await request(app)
-                .post("/api/auth/register")
-                .send(userData);
-
-            expect(res.status).toBe(201);
-            expect(res.body.success).toBe(true);
-            expect(res.body.token).toBeDefined();
-            expect(res.body.user).toBeDefined();
-            expect(res.body.user.name).toBe("Ashutosh Sharma");
-            expect(res.body.user.email).toBe("ashutosh@example.com");
-            expect(res.body.user.password).toBeUndefined();
-
-            // Verify password was securely hashed with bcrypt in the database
-            const dbUser = await User.findOne({ email: "ashutosh@example.com" });
-            expect(dbUser).not.toBeNull();
-            expect(dbUser.password).not.toBe("password123");
-            const isMatch = await bcrypt.compare("password123", dbUser.password);
-            expect(isMatch).toBe(true);
-        });
-
-        it("should fail registration with 400 if required fields are missing", async () => {
+    describe("POST /api/auth/register (Deprecated Route)", () => {
+        it("should return 410 Gone and cannot create accounts directly", async () => {
             const res = await request(app)
                 .post("/api/auth/register")
                 .send({
-                    name: "Ashutosh",
-                    email: "" // missing email and password
-                });
-
-            expect(res.status).toBe(400);
-            expect(res.body.success).toBe(false);
-            expect(res.body.error).toContain("required");
-        });
-
-        it("should fail registration with 400 for an invalid email format", async () => {
-            const res = await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Ashutosh",
-                    email: "not-an-email",
+                    name: "Direct User",
+                    email: "direct@example.com",
                     password: "password123"
                 });
 
-            expect(res.status).toBe(400);
+            expect(res.status).toBe(410);
             expect(res.body.success).toBe(false);
-            expect(res.body.error).toContain("valid email");
-        });
+            expect(res.body.error).toMatch(/deprecated/i);
 
-        it("should fail registration with 400 for password shorter than 4 characters", async () => {
-            const res = await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Ashutosh",
-                    email: "ashutosh@example.com",
-                    password: "12"
-                });
-
-            expect(res.status).toBe(400);
-            expect(res.body.success).toBe(false);
-            expect(res.body.error).toContain("at least 4 characters");
-        });
-
-        it("should fail registration with 400 when registering with an existing email", async () => {
-            // First registration
-            await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Ashutosh",
-                    email: "duplicate@example.com",
-                    password: "password123"
-                });
-
-            // Second registration with the same email
-            const res = await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Another User",
-                    email: "duplicate@example.com",
-                    password: "newpassword123"
-                });
-
-            expect(res.status).toBe(400);
-            expect(res.body.success).toBe(false);
-            expect(res.body.error).toContain("already exists");
+            // Verify user was NOT created
+            const user = await User.findOne({ email: "direct@example.com" });
+            expect(user).toBeNull();
         });
     });
 
@@ -113,13 +38,12 @@ describe("Auth API - Registration and Login Tests", () => {
 
         beforeEach(async () => {
             // Pre-seed a registered user for login tests
-            await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Jane Doe",
-                    email: "jane@example.com",
-                    password: "correctpassword"
-                });
+            await createTestUser({
+                name: "Jane Doe",
+                email: "jane@example.com",
+                password: "correctpassword123",
+                phone: "+919876543299"
+            });
         });
 
         it("should successfully log in with correct email and password", async () => {
@@ -127,7 +51,7 @@ describe("Auth API - Registration and Login Tests", () => {
                 .post("/api/auth/login")
                 .send({
                     email: "jane@example.com",
-                    password: "correctpassword"
+                    password: "correctpassword123"
                 });
 
             expect(res.status).toBe(200);
@@ -157,7 +81,7 @@ describe("Auth API - Registration and Login Tests", () => {
                 .post("/api/auth/login")
                 .send({
                     email: "nonexistent@example.com",
-                    password: "anyPassword"
+                    password: "anyPassword123"
                 });
 
             expect(res.status).toBe(401);
@@ -190,15 +114,11 @@ describe("Auth API - Registration and Login Tests", () => {
         });
 
         it("should return user profile when accessed with a valid JWT token", async () => {
-            const regRes = await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Alice Smith",
-                    email: "alice@example.com",
-                    password: "secretpassword"
-                });
-
-            const token = regRes.body.token;
+            const { token } = await createTestUser({
+                name: "Alice Smith",
+                email: "alice@example.com",
+                phone: "+919876543298"
+            });
 
             const res = await request(app)
                 .get("/api/auth/me")
@@ -213,23 +133,21 @@ describe("Auth API - Registration and Login Tests", () => {
     });
 
     describe("PUT /api/auth/profile - Profile Updates", () => {
-        it("should successfully update user profile name and password", async () => {
-            const regRes = await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Bob Jones",
-                    email: "bob@example.com",
-                    password: "initialpassword"
-                });
-
-            const token = regRes.body.token;
+        it("should successfully update user profile name and password when currentPassword is provided", async () => {
+            const { token } = await createTestUser({
+                name: "Bob Jones",
+                email: "bob@example.com",
+                password: "initialpassword123",
+                phone: "+919876543297"
+            });
 
             const res = await request(app)
                 .put("/api/auth/profile")
                 .set("Authorization", `Bearer ${token}`)
                 .send({
                     name: "Bob Updated",
-                    password: "newstrongpassword"
+                    currentPassword: "initialpassword123",
+                    password: "newstrongpassword123"
                 });
 
             expect(res.status).toBe(200);
@@ -241,11 +159,83 @@ describe("Auth API - Registration and Login Tests", () => {
                 .post("/api/auth/login")
                 .send({
                     email: "bob@example.com",
-                    password: "newstrongpassword"
+                    password: "newstrongpassword123"
                 });
 
             expect(loginRes.status).toBe(200);
             expect(loginRes.body.success).toBe(true);
+        });
+
+        it("should reject profile update with 400 if currentPassword is missing when changing email or password", async () => {
+            const { token } = await createTestUser({
+                name: "Charlie Brown",
+                email: "charlie@example.com",
+                password: "charliepass123",
+                phone: "+919876543296"
+            });
+
+            const res = await request(app)
+                .put("/api/auth/profile")
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    password: "newcharliepass123"
+                });
+
+            expect(res.status).toBe(400);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("Current password is required");
+        });
+
+        it("should reject profile update with 400 if currentPassword is wrong", async () => {
+            const { token } = await createTestUser({
+                name: "David Miller",
+                email: "david@example.com",
+                password: "davidpass123",
+                phone: "+919876543295"
+            });
+
+            const res = await request(app)
+                .put("/api/auth/profile")
+                .set("Authorization", `Bearer ${token}`)
+                .send({
+                    currentPassword: "wrongpassword123",
+                    password: "newdavidpass123"
+                });
+
+            expect(res.status).toBe(400);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("Incorrect current password");
+        });
+
+        it("should reject profile update with 409 when email already belongs to another user", async () => {
+            // Register User 1
+            await createTestUser({
+                name: "User One",
+                email: "userone@example.com",
+                password: "useronepass123",
+                phone: "+919876543294"
+            });
+
+            // Register User 2
+            const { token: token2 } = await createTestUser({
+                name: "User Two",
+                email: "usertwo@example.com",
+                password: "usertwopass123",
+                phone: "+919876543293"
+            });
+
+            // Attempt to update User 2 email to userone@example.com
+            const res = await request(app)
+                .put("/api/auth/profile")
+                .set("Authorization", `Bearer ${token2}`)
+                .send({
+                    email: "userone@example.com",
+                    currentPassword: "usertwopass123"
+                });
+
+            expect(res.status).toBe(409);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("already exists");
         });
     });
 
@@ -257,7 +247,8 @@ describe("Auth API - Registration and Login Tests", () => {
             expect(res.status).toBe(200);
             expect(res.body.success).toBe(true);
             expect(res.body.token).toBeDefined();
-            expect(res.body.user.email).toBe("ashutosh@finnest.com");
+            expect(res.body.user.email).toBe("demo@finnest.app");
+            expect(res.body.user.name).toBe("Demo User");
         });
     });
 
@@ -360,13 +351,11 @@ describe("Auth API - Registration and Login Tests", () => {
         });
 
         it("should authenticate an existing user and link googleId if not yet present", async () => {
-            await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Existing Person",
-                    email: "existing@example.com",
-                    password: "password123"
-                });
+            await createTestUser({
+                name: "Existing Person",
+                email: "existing@example.com",
+                phone: "+919876543292"
+            });
 
             mockVerifyIdToken.mockResolvedValueOnce({
                 getPayload: () => ({
@@ -393,13 +382,12 @@ describe("Auth API - Registration and Login Tests", () => {
 
     describe("Password Reset Flow Tests", () => {
         beforeEach(async () => {
-            await request(app)
-                .post("/api/auth/register")
-                .send({
-                    name: "Reset User",
-                    email: "resetme@example.com",
-                    password: "oldpassword123"
-                });
+            await createTestUser({
+                name: "Reset User",
+                email: "resetme@example.com",
+                password: "oldpassword123",
+                phone: "+919876543291"
+            });
         });
 
         // (a) generic response for unknown email
@@ -598,6 +586,117 @@ describe("Auth API - Registration and Login Tests", () => {
             expect(resNoNumbers.status).toBe(400);
             expect(resNoNumbers.body.success).toBe(false);
             expect(resNoNumbers.body.error).toContain("one number");
+        });
+    });
+
+    describe("Rate Limiting Tests", () => {
+        it("should return 429 when rate limit of 10 requests per 15 minutes is exceeded on auth route", async () => {
+            // Send 10 requests with test rate limit header
+            for (let i = 0; i < 10; i++) {
+                await request(app)
+                    .post("/api/auth/login")
+                    .set("x-test-rate-limit", "true")
+                    .send({ email: "ratelimit@example.com", password: "wrongpassword123" });
+            }
+
+            // 11th request should be blocked with 429
+            const blockedRes = await request(app)
+                .post("/api/auth/login")
+                .set("x-test-rate-limit", "true")
+                .send({ email: "ratelimit@example.com", password: "wrongpassword123" });
+
+            expect(blockedRes.status).toBe(429);
+            expect(blockedRes.body.success).toBe(false);
+            expect(blockedRes.body.error).toContain("Too many");
+        });
+    });
+
+    describe("Zod Validation Middleware Tests", () => {
+        let validToken;
+        beforeEach(async () => {
+            const vUser = await createTestUser({
+                name: "Validation Tester",
+                email: "valtester@example.com",
+                phone: "+919876543290"
+            });
+            validToken = vUser.token;
+        });
+
+        it("should reject transaction with amount having more than 2 decimal places with 400", async () => {
+            const res = await request(app)
+                .post("/api/transactions")
+                .set("Authorization", `Bearer ${validToken}`)
+                .send({
+                    title: "Coffee",
+                    category: "food",
+                    type: "expense",
+                    amount: 12.345
+                });
+
+            expect(res.status).toBe(400);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("at most 2 decimal places");
+        });
+
+        it("should reject transaction with invalid calendar date with 400", async () => {
+            const res = await request(app)
+                .post("/api/transactions")
+                .set("Authorization", `Bearer ${validToken}`)
+                .send({
+                    title: "Leap year test",
+                    category: "food",
+                    type: "expense",
+                    amount: 25.50,
+                    date: "2026-02-31" // Not a real calendar date
+                });
+
+            expect(res.status).toBe(400);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("calendar date");
+        });
+
+        it("should reject transaction with empty or whitespace-only title with 400", async () => {
+            const res = await request(app)
+                .post("/api/transactions")
+                .set("Authorization", `Bearer ${validToken}`)
+                .send({
+                    title: "    ",
+                    category: "food",
+                    type: "expense",
+                    amount: 100
+                });
+
+            expect(res.status).toBe(400);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("Title cannot be empty");
+        });
+
+        it("should reject budget limit with more than 2 decimal places with 400", async () => {
+            const res = await request(app)
+                .post("/api/budgets")
+                .set("Authorization", `Bearer ${validToken}`)
+                .send({
+                    category: "food",
+                    limit: 15000.999
+                });
+
+            expect(res.status).toBe(400);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("2 decimal places");
+        });
+
+        it("should reject savings goal with target having more than 2 decimal places with 400", async () => {
+            const res = await request(app)
+                .post("/api/savings-goal")
+                .set("Authorization", `Bearer ${validToken}`)
+                .send({
+                    title: "Car Fund",
+                    target: 50000.555
+                });
+
+            expect(res.status).toBe(400);
+            expect(res.body.success).toBe(false);
+            expect(res.body.error).toContain("2 decimal places");
         });
     });
 });

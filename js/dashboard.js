@@ -9,6 +9,23 @@ var API_BASE_URL = (typeof window !== "undefined" && window.API_BASE_URL) || (
         : (typeof window !== "undefined" ? `${window.location.origin}/api` : "http://localhost:5000/api")
 );
 
+/**
+ * Shared HTML Sanitizer to prevent Cross-Site Scripting (XSS)
+ * Escapes &, <, >, ", and '
+ */
+function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+if (typeof window !== "undefined") {
+    window.escapeHtml = escapeHtml;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
 
     // Immediate, standalone database health check (runs before auth & regularly)
@@ -150,19 +167,19 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentUser = { name: "FinNest User", email: "user@finnest.com" };
 
     function renderUserInfo() {
-        if (userNameDisplay) userNameDisplay.innerText = currentUser.name || "FinNest User";
-        if (userEmailDisplay) userEmailDisplay.innerText = currentUser.email || "user@finnest.com";
+        if (userNameDisplay) userNameDisplay.textContent = currentUser.name || "FinNest User";
+        if (userEmailDisplay) userEmailDisplay.textContent = currentUser.email || "user@finnest.com";
         if (greetingDisplay) {
             const firstName = (currentUser.name || "User").split(" ")[0];
-            greetingDisplay.innerHTML = `Hello, <span>${firstName}</span>`;
+            greetingDisplay.innerHTML = `Hello, <span>${escapeHtml(firstName)}</span>`;
         }
         if (avatarInitials || mobileAvatarInitials) {
             const parts = (currentUser.name || "User").trim().split(" ");
             let initials = parts[0][0];
             if (parts.length > 1) initials += parts[parts.length - 1][0];
             const inText = initials.toUpperCase();
-            if (avatarInitials) avatarInitials.innerText = inText;
-            if (mobileAvatarInitials) mobileAvatarInitials.innerText = inText;
+            if (avatarInitials) avatarInitials.textContent = inText;
+            if (mobileAvatarInitials) mobileAvatarInitials.textContent = inText;
         }
     }
     renderUserInfo();
@@ -257,6 +274,24 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    const quickAddTxnBtn = document.getElementById("quickAddTxnBtn");
+    if (quickAddTxnBtn) {
+        quickAddTxnBtn.addEventListener("click", () => {
+            const overviewMenu = document.querySelector('.menu-item[data-target="overview-view"]');
+            if (overviewMenu && !overviewMenu.classList.contains("active")) {
+                overviewMenu.click();
+            }
+            const formEl = document.getElementById("addTransactionForm");
+            const titleEl = document.getElementById("txnTitle");
+            if (formEl) {
+                formEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            if (titleEl) {
+                setTimeout(() => titleEl.focus(), 180);
+            }
+        });
+    }
+
     // 6. Data Initialization (Asynchronously fetched from backend via JWT)
     const defaultTxns = [
         { id: "1", title: "Salary Credit", category: "salary", type: "income", amount: 80000, date: "2026-07-01" },
@@ -329,6 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (dbPill) dbPill.className = "db-status-pill offline";
             }
 
+            await loadExtraDashboardData();
             refreshUI();
         } catch (err) {
             console.error("Dashboard initial load failed:", err);
@@ -347,7 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const current = Number(savingsGoal.current) || 0;
         const pct = Math.min(Math.round((current / target) * 100), 100);
 
-        if (titleEl) titleEl.innerText = savingsGoal.title || "Savings Goal";
+        if (titleEl) titleEl.textContent = savingsGoal.title || "Savings Goal";
         if (pctEl) pctEl.innerText = `${pct}%`;
         if (valEl) valEl.innerText = `${formatCurrency(current)} / ${formatCurrency(target)}`;
         if (fillEl) fillEl.style.width = `${pct}%`;
@@ -458,19 +494,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 badge.style.background = "rgba(239,68,68,0.15)";
                 badge.style.borderColor = "rgba(239,68,68,0.3)";
                 badge.style.color = "#f87171";
-                boxText.innerHTML = `Your monthly spendings exceed earnings by <strong>${formatCurrency(Math.abs(balance))}</strong>. Consider adjusting your <strong>${topCat}</strong> budget limit immediately.`;
+                boxText.innerHTML = `Your monthly spendings exceed earnings by <strong>${formatCurrency(Math.abs(balance))}</strong>. Consider adjusting your <strong>${escapeHtml(topCat)}</strong> budget limit immediately.`;
             } else if (savingsRate >= 30) {
                 badge.innerText = "Super Saver";
                 badge.style.background = "rgba(34,197,94,0.15)";
                 badge.style.borderColor = "rgba(34,197,94,0.3)";
                 badge.style.color = "#4ade80";
-                boxText.innerHTML = `Impressive! You are saving <strong>${savingsRate}%</strong> of your monthly income. Consider allocating surplus to your <strong>${savingsGoal.title}</strong> goal.`;
+                boxText.innerHTML = `Impressive! You are saving <strong>${savingsRate}%</strong> of your monthly income. Consider allocating surplus to your <strong>${escapeHtml(savingsGoal.title)}</strong> goal.`;
             } else {
                 badge.innerText = "Balanced Cashflow";
                 badge.style.background = "rgba(96,165,250,0.15)";
                 badge.style.borderColor = "rgba(96,165,250,0.3)";
                 badge.style.color = "#93c5fd";
-                boxText.innerHTML = `You are maintaining a <strong>${savingsRate}%</strong> savings margin. Your largest expense is <strong>${topCat}</strong> (${formatCurrency(maxVal)}).`;
+                boxText.innerHTML = `You are maintaining a <strong>${savingsRate}%</strong> savings margin. Your largest expense is <strong>${escapeHtml(topCat)}</strong> (${formatCurrency(maxVal)}).`;
             }
         }
     }
@@ -502,19 +538,20 @@ document.addEventListener("DOMContentLoaded", () => {
         sorted.forEach(txn => {
             const div = document.createElement("div");
             div.className = "transaction-item";
+            const recurringBadge = txn.isRecurring ? `<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> ${escapeHtml(txn.recurringInterval || 'Monthly')}</span>` : '';
             div.innerHTML = `
                 <div class="txn-left">
-                    <div class="txn-icon ${txn.category}">${getTxnIcon(txn.category)}</div>
+                    <div class="txn-icon ${escapeHtml(txn.category)}">${getTxnIcon(txn.category)}</div>
                     <div class="txn-details">
-                        <h4>${txn.title}${txn.isRecurring ? `<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> ${txn.recurringInterval || 'Monthly'}</span>` : ''}</h4>
-                        <p>${new Date(txn.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &bull; ${txn.category.toUpperCase()}</p>
+                        <h4>${escapeHtml(txn.title)}${recurringBadge}</h4>
+                        <p>${new Date(txn.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &bull; ${escapeHtml(txn.category.toUpperCase())}</p>
                     </div>
                 </div>
                 <div class="txn-right">
-                    <div class="txn-amount ${txn.type}">${txn.type === "income" ? "+" : "-"}${formatCurrency(txn.amount)}</div>
+                    <div class="txn-amount ${escapeHtml(txn.type)}">${txn.type === "income" ? "+" : "-"}${formatCurrency(txn.amount)}</div>
                     <div class="txn-actions-cell">
-                        <button class="edit-txn-btn" data-id="${txn.id || txn._id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button class="delete-txn-btn" data-id="${txn.id || txn._id}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                        <button class="edit-txn-btn" data-id="${escapeHtml(txn.id || txn._id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="delete-txn-btn" data-id="${escapeHtml(txn.id || txn._id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
             `;
@@ -574,26 +611,56 @@ document.addEventListener("DOMContentLoaded", () => {
         if (expEl) expEl.innerText = `-${formatCurrency(totalExp)}`;
 
         if (filtered.length === 0) {
-            container.innerHTML = `<div style="text-align:center; padding: 50px 20px; color: var(--text-muted); font-size:14px;"><i class="fa-solid fa-receipt" style="font-size:28px; margin-bottom:10px; opacity:0.4; display:block;"></i>No matching transactions found. Try adjusting your filters.</div>`;
+            container.innerHTML = `
+                <div class="empty-state-card">
+                    <div class="empty-state-icon"><i class="fa-solid fa-receipt"></i></div>
+                    <h4>No matching transactions</h4>
+                    <p>Try clearing your search query or adjusting the type and category filters.</p>
+                </div>
+            `;
             return;
         }
 
+        const isDateSorted = sortOrder === "date-desc" || sortOrder === "date-asc";
+        const todayStr = new Date().toDateString();
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+        const yesterdayStr = yesterdayDate.toDateString();
+        let lastDateGroup = null;
+
         filtered.forEach(txn => {
+            if (isDateSorted) {
+                const txnDate = new Date(txn.date);
+                const dateStr = txnDate.toDateString();
+                let groupLabel = txnDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                if (dateStr === todayStr) groupLabel = "Today";
+                else if (dateStr === yesterdayStr) groupLabel = "Yesterday";
+
+                if (groupLabel !== lastDateGroup) {
+                    lastDateGroup = groupLabel;
+                    const divider = document.createElement("div");
+                    divider.className = "txn-date-divider";
+                    divider.textContent = groupLabel;
+                    container.appendChild(divider);
+                }
+            }
+
             const div = document.createElement("div");
             div.className = "transaction-item";
+            const recurringBadge = txn.isRecurring ? `<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> ${escapeHtml(txn.recurringInterval || 'Monthly')}</span>` : '';
             div.innerHTML = `
                 <div class="txn-left">
-                    <div class="txn-icon ${txn.category}">${getTxnIcon(txn.category)}</div>
+                    <div class="txn-icon ${escapeHtml(txn.category)}">${getTxnIcon(txn.category)}</div>
                     <div class="txn-details">
-                        <h4>${txn.title}${txn.isRecurring ? `<span class="recurring-badge"><i class="fa-solid fa-repeat"></i> ${txn.recurringInterval || 'Monthly'}</span>` : ''}</h4>
-                        <p>${new Date(txn.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &bull; <span style="text-transform:uppercase;">${txn.category}</span></p>
+                        <h4>${escapeHtml(txn.title)}${recurringBadge}</h4>
+                        <p>${new Date(txn.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &bull; <span style="text-transform:uppercase;">${escapeHtml(txn.category)}</span></p>
                     </div>
                 </div>
                 <div class="txn-right">
-                    <div class="txn-amount ${txn.type}">${txn.type === "income" ? "+" : "-"}${formatCurrency(txn.amount)}</div>
+                    <div class="txn-amount ${escapeHtml(txn.type)}">${txn.type === "income" ? "+" : "-"}${formatCurrency(txn.amount)}</div>
                     <div class="txn-actions-cell">
-                        <button class="edit-txn-btn" data-id="${txn.id || txn._id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button class="delete-txn-btn" data-id="${txn.id || txn._id}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                        <button class="edit-txn-btn" data-id="${escapeHtml(txn.id || txn._id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="delete-txn-btn" data-id="${escapeHtml(txn.id || txn._id)}" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
             `;
@@ -728,6 +795,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 transactions.unshift(res.data);
                 refreshUI();
                 addTxnForm.reset();
+                setTxnType("expense");
                 const smartPill = document.getElementById("smartCategoryPill");
                 if (smartPill) smartPill.style.display = "none";
                 const freqSelect = document.getElementById("txnRecurringInterval");
@@ -902,7 +970,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (contributeGoalBtn && contributeModal) {
         contributeGoalBtn.addEventListener("click", () => {
-            if (contributeGoalName) contributeGoalName.innerText = savingsGoal.title;
+            if (contributeGoalName) contributeGoalName.textContent = savingsGoal.title;
             document.getElementById("contributeAmountInput").value = "";
             contributeModal.style.display = "flex";
         });
@@ -977,24 +1045,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const limit = limits[cat.key] || 10000;
             const percentage = Math.min(Math.round((spent / limit) * 100), 100);
+            const rawPct = Math.round((spent / limit) * 100);
+            const isOver = spent > limit;
             const isWarning = (spent / limit) >= 0.85;
+            const diffText = isOver
+                ? `${formatCurrency(spent - limit)} over`
+                : `${formatCurrency(limit - spent)} left`;
 
             const div = document.createElement("div");
             div.className = "budget-item";
             div.innerHTML = `
                 <div class="budget-info">
                     <h4 style="display:flex; align-items:center; gap:8px;">
-                        <i class="fa-solid ${cat.icon}" style="color:${cat.color}; font-size:13px;"></i>
-                        ${cat.name}
+                        <i class="fa-solid ${escapeHtml(cat.icon)}" style="color:${escapeHtml(cat.color)}; font-size:13px;"></i>
+                        ${escapeHtml(cat.name)}
                     </h4>
-                    <p><span>${formatCurrency(spent)}</span> of <span>${formatCurrency(limit)}</span> (${percentage}%)</p>
+                    <div class="budget-meta-right">
+                        <p><span>${formatCurrency(spent)}</span> of <span>${formatCurrency(limit)}</span></p>
+                        <span class="budget-status-pill ${isOver ? 'over' : (isWarning ? 'warn' : 'ok')}">${rawPct}% &bull; ${diffText}</span>
+                    </div>
                 </div>
                 <div class="budget-bar">
-                    <div class="budget-fill" style="width: ${percentage}%; background: ${cat.color};"></div>
+                    <div class="budget-fill" style="width: ${percentage}%; background: ${isOver ? '#EF4444' : escapeHtml(cat.color)};"></div>
                 </div>
                 ${isWarning ? `
-                    <div class="budget-warning" style="display:flex; align-items:center; gap:8px; color:#FCA5A5; font-size:11px; margin-top:8px;">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Warning: Spent exceeds 85% of monthly limit!
+                    <div class="budget-warning">
+                        <i class="fa-solid fa-triangle-exclamation"></i> ${isOver ? 'Limit exceeded this month!' : 'Warning: Spent exceeds 85% of monthly limit!'}
                     </div>
                 ` : ''}
             `;
@@ -1035,7 +1111,7 @@ document.addEventListener("DOMContentLoaded", () => {
             div.innerHTML = `
                 <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
                     <div>
-                        <h4 style="font-size:16px; margin-bottom:4px;">${cat.name}</h4>
+                        <h4 style="font-size:16px; margin-bottom:4px;">${escapeHtml(cat.name)}</h4>
                         <p style="font-size:12px; color:var(--text-muted)">Remaining: ${formatCurrency(remaining)}</p>
                     </div>
                     <div style="text-align:right;">
@@ -1308,7 +1384,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (rateEl) rateEl.innerText = `${savingsRate}%`;
         if (avgEl) avgEl.innerText = formatCurrency(avgExp);
         if (maxEl) maxEl.innerText = formatCurrency(maxExp);
-        if (maxNameEl) maxNameEl.innerText = maxExpTitle;
+        if (maxNameEl) maxNameEl.textContent = maxExpTitle;
         if (surplusEl) surplusEl.innerText = formatCurrency(surplus);
         if (countBadge) countBadge.innerText = `${transactions.length} Logged Records`;
 
@@ -1423,7 +1499,8 @@ document.addEventListener("DOMContentLoaded", () => {
             ? '<i class="fa-solid fa-robot" style="margin-top: 3px;"></i>'
             : '<i class="fa-solid fa-user" style="margin-top: 3px;"></i>';
 
-        div.innerHTML = `${icon}<div>${text}</div>`;
+        const messageHtml = sender === "user" ? escapeHtml(text) : text;
+        div.innerHTML = `${icon}<div>${messageHtml}</div>`;
         aiChatBody.appendChild(div);
         aiChatBody.scrollTop = aiChatBody.scrollHeight;
     }
@@ -1448,7 +1525,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         const balance = income - totalExpense;
-        const userName = ((currentUser && currentUser.name) ? currentUser.name : "User").split(" ")[0];
+        const rawUserName = ((currentUser && currentUser.name) ? currentUser.name : "User").split(" ")[0];
+        const userName = escapeHtml(rawUserName);
+        const goalTitle = escapeHtml(savingsGoal.title || "Savings Goal");
 
         // GREETING
         if (prompt.match(/^(hello|hi|hey|sup|good\s*(morning|evening|afternoon))/)) {
@@ -1456,7 +1535,7 @@ document.addEventListener("DOMContentLoaded", () => {
                      💰 Current Balance: <b>${formatCurrency(balance)}</b><br>
                      📈 Total Monthly Income: <b>${formatCurrency(income)}</b><br>
                      📉 Total Expenses Logged: <b>${formatCurrency(totalExpense)}</b><br><br>
-                     Ask me anything about your spending habits, budget limits, savings forecasts, or how to reach your <b>${savingsGoal.title}</b> goal faster!`;
+                     Ask me anything about your spending habits, budget limits, savings forecasts, or how to reach your <b>${goalTitle}</b> goal faster!`;
         }
         // BALANCE
         else if (prompt.includes("balance") || prompt.includes("how much do i have") || prompt.includes("net worth") || prompt.includes("wallet")) {
@@ -1472,7 +1551,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // INCOME
         else if (prompt.includes("income") || prompt.includes("earn") || prompt.includes("salary")) {
             const incomeItems = transactions.filter(t => t.type === "income");
-            let detail = incomeItems.map(t => `&bull; ${t.title}: <b>${formatCurrency(t.amount)}</b>`).join("<br>");
+            let detail = incomeItems.map(t => `&bull; ${escapeHtml(t.title)}: <b>${formatCurrency(t.amount)}</b>`).join("<br>");
             reply = `📈 Your total income this month is <b>${formatCurrency(income)}</b>.<br><br>${detail || "No income credits logged yet."}`;
         }
         // EXPENSES
@@ -1492,12 +1571,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 { name: "Shopping", spent: shoppingExpense }
             ];
             categories.sort((a, b) => b.spent - a.spent);
+            const topCategoryName = escapeHtml(categories[0].name);
             reply = `Here is a full analysis of your spending habits, <b>${userName}</b>:<br><br>
                      &bull; Total Monthly Outflow: <b>${formatCurrency(totalExpense)}</b><br>
-                     &bull; Highest Category: <b>${categories[0].name}</b> (${formatCurrency(categories[0].spent)})<br>
+                     &bull; Highest Category: <b>${topCategoryName}</b> (${formatCurrency(categories[0].spent)})<br>
                      &bull; Expense-to-Income Ratio: <b>${income > 0 ? ((totalExpense / income) * 100).toFixed(1) : 0}%</b><br>
                      &bull; Monthly Surplus: <b>${formatCurrency(balance)}</b><br><br>
-                     💡 Recommendation: Try auditing recurring payments in <b>${categories[0].name}</b> to save more for your <b>${savingsGoal.title}</b>.`;
+                     💡 Recommendation: Try auditing recurring payments in <b>${topCategoryName}</b> to save more for your <b>${goalTitle}</b>.`;
         }
         // FOOD BUDGET
         else if (prompt.includes("food")) {
@@ -1535,7 +1615,7 @@ document.addEventListener("DOMContentLoaded", () => {
             reply = `📈 <b>Savings & Goal Forecast for ${userName}:</b><br><br>
                      &bull; Monthly Surplus: <b>${formatCurrency(balance)}</b><br>
                      &bull; Projected Annual Savings: <b>${formatCurrency(balance * 12)}</b><br>
-                     &bull; Active Goal: <b>${savingsGoal.title}</b> (${formatCurrency(savingsGoal.current)} / ${formatCurrency(savingsGoal.target)} &bull; ${goalPct}%)<br><br>
+                     &bull; Active Goal: <b>${goalTitle}</b> (${formatCurrency(savingsGoal.current)} / ${formatCurrency(savingsGoal.target)} &bull; ${goalPct}%)<br><br>
                      ${balance > 0 ? `💡 If you contribute 50% of your surplus monthly (${formatCurrency(balance * 0.5)}), you will finish this goal in approx <b>${Math.max(1, Math.ceil((savingsGoal.target - savingsGoal.current) / (balance * 0.5)))} months</b>.` : "Boost your savings rate by cutting discretionary shopping."}`;
         }
         // SUMMARY / PERFORMANCE
@@ -1555,7 +1635,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const tips = [
                 `💡 Try the 50/30/20 rule: 50% on Needs, 30% on Wants, 20% on Savings & Investments.`,
                 `💡 Audit your streaming and app subscriptions. Cancelling just one idle plan can save you hundreds every year.`,
-                `💡 Keep at least 3-6 months of basic living expenses in your <b>${savingsGoal.title}</b>.`,
+                `💡 Keep at least 3-6 months of basic living expenses in your <b>${goalTitle}</b>.`,
                 `💡 Setting up automated recurring deposits on payday eliminates impulse spending before it starts.`
             ];
             reply = `${tips[Math.floor(Math.random() * tips.length)]}<br><br>
@@ -1583,7 +1663,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (text === "") return;
             renderChatMessage("user", text);
             aiChatInput.value = "";
-            processAIResponse(text);
+            sendAiChatPrompt(text);
         };
 
         aiChatSendBtn.addEventListener("click", sendMsg);
@@ -1597,7 +1677,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.addEventListener("click", () => {
                 const prompt = btn.getAttribute("data-prompt");
                 renderChatMessage("user", prompt);
-                processAIResponse(prompt);
+                sendAiChatPrompt(prompt);
             });
         });
     }
@@ -1613,15 +1693,129 @@ document.addEventListener("DOMContentLoaded", () => {
     const userSettingsForm = document.getElementById("userSettingsForm");
     const resetDemoDataBtn = document.getElementById("resetDemoDataBtn");
 
-    function openSettings() {
+    // Mask phone number format helper (e.g. +91 ••••• ••408)
+    function maskPhoneNumber(phone) {
+        if (!phone) return "";
+        const clean = String(phone).trim();
+        if (clean.startsWith("+91") && clean.length >= 13) {
+            const last3 = clean.slice(-3);
+            return `+91 ••••• ••${last3}`;
+        }
+        if (clean.length > 6) {
+            const last3 = clean.slice(-3);
+            const prefix = clean.startsWith("+") ? clean.slice(0, 3) : clean.slice(0, 2);
+            return `${prefix} ••••• ••${last3}`;
+        }
+        return clean;
+    }
+
+    // Phone Management Elements
+    const changePhoneBtn = document.getElementById("changePhoneBtn");
+    const removePhoneBtn = document.getElementById("removePhoneBtn");
+    const addPhoneBtn = document.getElementById("addPhoneBtn");
+    const settingsPhoneStep1 = document.getElementById("settingsPhoneStep1");
+    const settingsPhoneStep2 = document.getElementById("settingsPhoneStep2");
+    const settingsRemovePhoneContainer = document.getElementById("settingsRemovePhoneContainer");
+    const settingsSendPhoneOtpBtn = document.getElementById("settingsSendPhoneOtpBtn");
+    const settingsCancelPhoneStep1Btn = document.getElementById("settingsCancelPhoneStep1Btn");
+    const settingsVerifyPhoneOtpBtn = document.getElementById("settingsVerifyPhoneOtpBtn");
+    const settingsResendPhoneOtpBtn = document.getElementById("settingsResendPhoneOtpBtn");
+    const settingsCancelPhoneStep2Btn = document.getElementById("settingsCancelPhoneStep2Btn");
+    const confirmRemovePhoneBtn = document.getElementById("confirmRemovePhoneBtn");
+    const cancelRemovePhoneBtn = document.getElementById("cancelRemovePhoneBtn");
+
+    let pendingPhoneToVerify = "";
+    let settingsPhoneCountdown = 0;
+    let settingsPhoneResendTimer = null;
+
+    function renderSettingsPhoneSection() {
+        const maskedPhoneEl = document.getElementById("settingsMaskedPhone");
+        const statusBadgeEl = document.getElementById("settingsPhoneStatusBadge");
+        const noPhoneTextEl = document.getElementById("settingsNoPhoneText");
+
+        if (settingsPhoneStep1) settingsPhoneStep1.style.display = "none";
+        if (settingsPhoneStep2) settingsPhoneStep2.style.display = "none";
+        if (settingsRemovePhoneContainer) settingsRemovePhoneContainer.style.display = "none";
+
+        const hasVerifiedPhone = Boolean(currentUser && currentUser.phone && currentUser.phoneVerified);
+
+        if (hasVerifiedPhone) {
+            if (maskedPhoneEl) {
+                maskedPhoneEl.textContent = maskPhoneNumber(currentUser.phone);
+                maskedPhoneEl.style.display = "inline";
+            }
+            if (statusBadgeEl) statusBadgeEl.style.display = "inline-flex";
+            if (noPhoneTextEl) noPhoneTextEl.style.display = "none";
+            if (changePhoneBtn) changePhoneBtn.style.display = "inline-flex";
+            if (removePhoneBtn) removePhoneBtn.style.display = "inline-flex";
+            if (addPhoneBtn) addPhoneBtn.style.display = "none";
+        } else {
+            if (maskedPhoneEl) {
+                maskedPhoneEl.textContent = "";
+                maskedPhoneEl.style.display = "none";
+            }
+            if (statusBadgeEl) statusBadgeEl.style.display = "none";
+            if (noPhoneTextEl) noPhoneTextEl.style.display = "inline";
+            if (changePhoneBtn) changePhoneBtn.style.display = "none";
+            if (removePhoneBtn) removePhoneBtn.style.display = "none";
+            if (addPhoneBtn) addPhoneBtn.style.display = "inline-flex";
+        }
+    }
+
+    function startSettingsPhoneResendTimer(seconds = 60) {
+        clearInterval(settingsPhoneResendTimer);
+        settingsPhoneCountdown = seconds;
+        if (settingsResendPhoneOtpBtn) {
+            settingsResendPhoneOtpBtn.disabled = true;
+            settingsResendPhoneOtpBtn.textContent = `Resend (${settingsPhoneCountdown}s)`;
+        }
+        settingsPhoneResendTimer = setInterval(() => {
+            settingsPhoneCountdown--;
+            if (settingsPhoneCountdown <= 0) {
+                clearInterval(settingsPhoneResendTimer);
+                if (settingsResendPhoneOtpBtn) {
+                    settingsResendPhoneOtpBtn.disabled = false;
+                    settingsResendPhoneOtpBtn.textContent = "Resend";
+                }
+            } else if (settingsResendPhoneOtpBtn) {
+                settingsResendPhoneOtpBtn.textContent = `Resend (${settingsPhoneCountdown}s)`;
+            }
+        }, 1000);
+    }
+
+    async function openSettings() {
+        // Fetch latest profile state from /auth/me to sync phone and verification status
+        try {
+            const userRes = await apiRequest("/auth/me");
+            if (userRes && userRes.success && userRes.user) {
+                currentUser = userRes.user;
+                renderUserInfo();
+            }
+        } catch (err) {
+            console.warn("Could not refresh profile state:", err);
+        }
+
         document.getElementById("settingsNameInput").value = currentUser.name || "";
         document.getElementById("settingsEmailInput").value = currentUser.email || "";
         document.getElementById("settingsCurrencySelect").value = activeCurrency;
+        const emailAlertChk = document.getElementById("prefEmailAlerts");
+        const smsAlertChk = document.getElementById("prefSmsReminders");
+        if (emailAlertChk) emailAlertChk.checked = Boolean(alertPreferences.emailBudgetAlerts);
+        if (smsAlertChk) smsAlertChk.checked = Boolean(alertPreferences.smsBillReminders);
+        const currentPassField = document.getElementById("settingsCurrentPassInput");
+        if (currentPassField) currentPassField.value = "";
         document.getElementById("settingsNewPassInput").value = "";
+
+        renderSettingsPhoneSection();
+
         if (settingsModal) settingsModal.style.display = "flex";
     }
 
     function closeSettings() {
+        clearInterval(settingsPhoneResendTimer);
+        if (settingsPhoneStep1) settingsPhoneStep1.style.display = "none";
+        if (settingsPhoneStep2) settingsPhoneStep2.style.display = "none";
+        if (settingsRemovePhoneContainer) settingsRemovePhoneContainer.style.display = "none";
         if (settingsModal) settingsModal.style.display = "none";
     }
 
@@ -1631,17 +1825,231 @@ document.addEventListener("DOMContentLoaded", () => {
     if (closeSettingsModal) closeSettingsModal.addEventListener("click", closeSettings);
     if (cancelSettingsBtn) cancelSettingsBtn.addEventListener("click", closeSettings);
 
+    // Add / Change Phone button click -> show step 1
+    function showPhoneStep1() {
+        if (settingsPhoneStep1) settingsPhoneStep1.style.display = "block";
+        if (settingsPhoneStep2) settingsPhoneStep2.style.display = "none";
+        if (settingsRemovePhoneContainer) settingsRemovePhoneContainer.style.display = "none";
+        const input = document.getElementById("settingsNewPhoneInput");
+        if (input) {
+            input.value = "";
+            setTimeout(() => input.focus(), 60);
+        }
+    }
+
+    if (addPhoneBtn) addPhoneBtn.addEventListener("click", showPhoneStep1);
+    if (changePhoneBtn) changePhoneBtn.addEventListener("click", showPhoneStep1);
+
+    if (settingsCancelPhoneStep1Btn) {
+        settingsCancelPhoneStep1Btn.addEventListener("click", () => {
+            if (settingsPhoneStep1) settingsPhoneStep1.style.display = "none";
+        });
+    }
+
+    // Step 1: Send SMS Verification Code
+    if (settingsSendPhoneOtpBtn) {
+        settingsSendPhoneOtpBtn.addEventListener("click", async () => {
+            const phoneInput = document.getElementById("settingsNewPhoneInput");
+            const rawPhone = phoneInput ? phoneInput.value.trim() : "";
+            if (!rawPhone) {
+                showToast("⚠️ Please enter a 10-digit phone number.");
+                return;
+            }
+
+            let formattedPhone = rawPhone.replace(/[^\d+]/g, "");
+            if (!formattedPhone.startsWith("+")) {
+                if (formattedPhone.startsWith("91") && formattedPhone.length === 12) {
+                    formattedPhone = "+" + formattedPhone;
+                } else {
+                    formattedPhone = "+91" + formattedPhone;
+                }
+            }
+
+            if (formattedPhone.length < 11) {
+                showToast("⚠️ Please provide a valid 10-digit phone number.");
+                return;
+            }
+
+            const origHtml = settingsSendPhoneOtpBtn.innerHTML;
+            settingsSendPhoneOtpBtn.disabled = true;
+            settingsSendPhoneOtpBtn.innerHTML = '<span><i class="fa-solid fa-spinner fa-spin"></i> Sending…</span>';
+
+            const res = await apiRequest("/auth/phone/start", {
+                method: "POST",
+                body: JSON.stringify({ phone: formattedPhone })
+            });
+
+            settingsSendPhoneOtpBtn.disabled = false;
+            settingsSendPhoneOtpBtn.innerHTML = origHtml;
+
+            if (res && res.success) {
+                pendingPhoneToVerify = formattedPhone;
+                const targetText = document.getElementById("settingsTargetPhoneText");
+                if (targetText) targetText.textContent = formattedPhone;
+
+                if (settingsPhoneStep1) settingsPhoneStep1.style.display = "none";
+                if (settingsPhoneStep2) settingsPhoneStep2.style.display = "block";
+                const otpInput = document.getElementById("settingsPhoneOtpInput");
+                if (otpInput) {
+                    otpInput.value = "";
+                    setTimeout(() => otpInput.focus(), 60);
+                }
+
+                startSettingsPhoneResendTimer(60);
+                showToast(res.message || "Verification code sent via SMS! 📲");
+            } else {
+                showToast("⚠️ " + (res?.error || "Failed to send verification code."));
+            }
+        });
+    }
+
+    // Step 2: Resend Code
+    if (settingsResendPhoneOtpBtn) {
+        settingsResendPhoneOtpBtn.addEventListener("click", async () => {
+            if (settingsResendPhoneOtpBtn.disabled || !pendingPhoneToVerify) return;
+
+            settingsResendPhoneOtpBtn.disabled = true;
+            settingsResendPhoneOtpBtn.textContent = "Resending…";
+
+            const res = await apiRequest("/auth/phone/start", {
+                method: "POST",
+                body: JSON.stringify({ phone: pendingPhoneToVerify })
+            });
+
+            if (res && res.success) {
+                startSettingsPhoneResendTimer(60);
+                showToast(res.message || "New verification code sent via SMS! 📲");
+            } else {
+                settingsResendPhoneOtpBtn.disabled = false;
+                settingsResendPhoneOtpBtn.textContent = "Resend";
+                showToast("⚠️ " + (res?.error || "Failed to resend code."));
+            }
+        });
+    }
+
+    if (settingsCancelPhoneStep2Btn) {
+        settingsCancelPhoneStep2Btn.addEventListener("click", () => {
+            clearInterval(settingsPhoneResendTimer);
+            if (settingsPhoneStep2) settingsPhoneStep2.style.display = "none";
+        });
+    }
+
+    // Step 2: Verify Code and Save Phone
+    if (settingsVerifyPhoneOtpBtn) {
+        settingsVerifyPhoneOtpBtn.addEventListener("click", async () => {
+            const otpInput = document.getElementById("settingsPhoneOtpInput");
+            const otp = otpInput ? otpInput.value.trim() : "";
+            if (!/^\d{6}$/.test(otp)) {
+                showToast("⚠️ Please enter the complete 6-digit verification code.");
+                return;
+            }
+
+            const origHtml = settingsVerifyPhoneOtpBtn.innerHTML;
+            settingsVerifyPhoneOtpBtn.disabled = true;
+            settingsVerifyPhoneOtpBtn.innerHTML = '<span><i class="fa-solid fa-spinner fa-spin"></i> Verifying…</span>';
+
+            const res = await apiRequest("/auth/phone/verify", {
+                method: "POST",
+                body: JSON.stringify({ otp })
+            });
+
+            settingsVerifyPhoneOtpBtn.disabled = false;
+            settingsVerifyPhoneOtpBtn.innerHTML = origHtml;
+
+            if (res && res.success) {
+                currentUser.phone = res.phone || pendingPhoneToVerify;
+                currentUser.phoneVerified = true;
+                clearInterval(settingsPhoneResendTimer);
+                renderSettingsPhoneSection();
+                showToast(res.message || "Phone number verified successfully! ✨");
+            } else {
+                showToast("⚠️ " + (res?.error || "Invalid verification code."));
+            }
+        });
+    }
+
+    // Remove Phone button -> Show password prompt
+    if (removePhoneBtn) {
+        removePhoneBtn.addEventListener("click", () => {
+            if (settingsRemovePhoneContainer) settingsRemovePhoneContainer.style.display = "block";
+            if (settingsPhoneStep1) settingsPhoneStep1.style.display = "none";
+            if (settingsPhoneStep2) settingsPhoneStep2.style.display = "none";
+            const passInput = document.getElementById("removePhonePassInput");
+            if (passInput) {
+                passInput.value = "";
+                setTimeout(() => passInput.focus(), 60);
+            }
+        });
+    }
+
+    if (cancelRemovePhoneBtn) {
+        cancelRemovePhoneBtn.addEventListener("click", () => {
+            if (settingsRemovePhoneContainer) settingsRemovePhoneContainer.style.display = "none";
+        });
+    }
+
+    // Confirm Remove Phone with current password
+    if (confirmRemovePhoneBtn) {
+        confirmRemovePhoneBtn.addEventListener("click", async () => {
+            const passInput = document.getElementById("removePhonePassInput");
+            const password = passInput ? passInput.value : "";
+            if (!password) {
+                showToast("⚠️ Current password is required to remove your phone number.");
+                return;
+            }
+
+            const origHtml = confirmRemovePhoneBtn.innerHTML;
+            confirmRemovePhoneBtn.disabled = true;
+            confirmRemovePhoneBtn.innerHTML = '<span><i class="fa-solid fa-spinner fa-spin"></i> Removing…</span>';
+
+            const res = await apiRequest("/auth/phone", {
+                method: "DELETE",
+                body: JSON.stringify({ password })
+            });
+
+            confirmRemovePhoneBtn.disabled = false;
+            confirmRemovePhoneBtn.innerHTML = origHtml;
+
+            if (res && res.success) {
+                currentUser.phone = null;
+                currentUser.phoneVerified = false;
+                renderSettingsPhoneSection();
+                showToast(res.message || "Phone number removed successfully! ✨");
+            } else {
+                showToast("⚠️ " + (res?.error || "Failed to remove phone number."));
+            }
+        });
+    }
+
     if (userSettingsForm) {
         userSettingsForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             const newName = document.getElementById("settingsNameInput").value.trim();
             const newEmail = document.getElementById("settingsEmailInput").value.trim();
             const newCurr = document.getElementById("settingsCurrencySelect").value;
+            const currentPassEl = document.getElementById("settingsCurrentPassInput");
+            const currentPass = currentPassEl ? currentPassEl.value : "";
             const newPass = document.getElementById("settingsNewPassInput").value.trim();
 
             if (!newName || !newEmail) {
                 showToast("⚠️ Name and email are required.");
                 return;
+            }
+
+            const isChangingEmail = newEmail.toLowerCase() !== (currentUser.email || "").toLowerCase();
+            const isChangingPass = Boolean(newPass);
+
+            if ((isChangingEmail || isChangingPass) && !currentPass) {
+                showToast("⚠️ Current password is required to change email or password.");
+                return;
+            }
+
+            if (isChangingPass) {
+                const passPolicyRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+                if (!passPolicyRegex.test(newPass)) {
+                    showToast("⚠️ New password must be at least 8 characters with at least one letter and one number.");
+                    return;
+                }
             }
 
             const submitBtn = userSettingsForm.querySelector('button[type="submit"]');
@@ -1652,7 +2060,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             const payload = { name: newName, email: newEmail };
-            if (newPass.length >= 4) {
+            if (currentPass) {
+                payload.currentPassword = currentPass;
+            }
+            if (newPass) {
                 payload.password = newPass;
             }
 
@@ -1669,6 +2080,21 @@ document.addEventListener("DOMContentLoaded", () => {
             if (res && res.success) {
                 currentUser = res.user || { name: newName, email: newEmail };
                 activeCurrency = newCurr;
+                const emailAlertChk = document.getElementById("prefEmailAlerts");
+                const smsAlertChk = document.getElementById("prefSmsReminders");
+                if (emailAlertChk || smsAlertChk) {
+                    const prefPayload = {
+                        emailBudgetAlerts: emailAlertChk ? emailAlertChk.checked : true,
+                        smsBillReminders: smsAlertChk ? smsAlertChk.checked : false
+                    };
+                    const prefRes = await apiRequest("/insights/alert-preferences", {
+                        method: "PUT",
+                        body: JSON.stringify(prefPayload)
+                    });
+                    if (prefRes && prefRes.success && prefRes.preferences) {
+                        alertPreferences = prefRes.preferences;
+                    }
+                }
                 renderUserInfo();
                 updateCurrencyUI();
                 refreshUI();
@@ -1776,7 +2202,8 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
             document.body.appendChild(toast);
         }
-        toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i> ${message}`;
+        toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i> <span></span>`;
+        toast.querySelector("span").textContent = message;
         toast.style.transition = "none";
         toast.style.transform = "translateY(80px)";
         toast.style.opacity = "0";
@@ -1816,7 +2243,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const headerText = hasWarnings ? `${warnings.length} Alert${warnings.length > 1 ? 's' : ''}` : "All Limits Clear";
 
         let warningHTML = hasWarnings
-            ? warnings.map(w => `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><i class="fa-solid fa-circle-dot" style="color:#f59e0b;margin-top:3px;font-size:10px;"></i><span style="font-size:12px;line-height:1.5;color:#cbd5e1;">${w}</span></div>`).join("")
+            ? warnings.map(w => `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><i class="fa-solid fa-circle-dot" style="color:#f59e0b;margin-top:3px;font-size:10px;"></i><span style="font-size:12px;line-height:1.5;color:#cbd5e1;">${escapeHtml(w)}</span></div>`).join("")
             : `<div style="text-align:center;padding:16px 0;font-size:13px;color:#94a3b8;">You are well within all category limits. Keep up the great financial habits! 🎉</div>`;
 
         panel.innerHTML = `
@@ -1846,12 +2273,31 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 23. Smart Category Auto-Detection Engine
+    // 23. Segmented Type Toggle & Smart Category Auto-Detection Engine
     const txnTitleInput = document.getElementById("txnTitle");
     const txnCategorySelect = document.getElementById("txnCategory");
-    const txnTypeSelect = document.getElementById("txnType");
+    const txnTypeInput = document.getElementById("txnType");
+    const txnTypeSegment = document.getElementById("txnTypeSegment");
     const smartPill = document.getElementById("smartCategoryPill");
     const smartPillText = document.getElementById("smartCategoryPillText");
+
+    function setTxnType(nextType) {
+        const val = nextType === "income" ? "income" : "expense";
+        if (txnTypeInput) txnTypeInput.value = val;
+        if (txnTypeSegment) {
+            txnTypeSegment.querySelectorAll(".type-seg-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-type") === val);
+            });
+        }
+    }
+
+    if (txnTypeSegment) {
+        txnTypeSegment.querySelectorAll(".type-seg-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                setTxnType(btn.getAttribute("data-type"));
+            });
+        });
+    }
 
     const SMART_KEYWORDS = [
         { cat: "food", type: "expense", label: "Food & Dining", keywords: ["swiggy", "zomato", "mcdonald", "kfc", "starbucks", "domino", "pizza", "burger", "restaurant", "dinner", "lunch", "breakfast", "cafe", "coffee", "grocery", "groceries", "supermarket", "blinkit", "zepto", "instamart", "food", "subway", "tea", "snack"] },
@@ -1863,7 +2309,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { cat: "other", type: "expense", label: "Transport & Misc", keywords: ["uber", "ola", "rapido", "metro", "bus", "flight", "ticket", "petrol", "fuel", "diesel", "cab", "taxi", "toll", "hospital", "doctor", "medicine", "pharmacy", "clinic"] }
     ];
 
-    if (txnTitleInput && txnCategorySelect && txnTypeSelect) {
+    if (txnTitleInput && txnCategorySelect && txnTypeInput) {
         txnTitleInput.addEventListener("input", () => {
             const titleVal = txnTitleInput.value.toLowerCase().trim();
             if (titleVal.length < 3) {
@@ -1884,7 +2330,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (matched) {
                 txnCategorySelect.value = matched.cat;
-                txnTypeSelect.value = matched.type;
+                setTxnType(matched.type);
                 if (smartPill && smartPillText) {
                     smartPillText.innerText = `Auto-detected: ${matched.label}`;
                     smartPill.style.display = "inline-flex";
@@ -1962,7 +2408,7 @@ document.addEventListener("DOMContentLoaded", () => {
         launchConfetti();
         const modal = document.getElementById("celebrationModal");
         const msg = document.getElementById("celebrationGoalMsg");
-        if (msg) msg.innerHTML = `You have reached 100% of your target for <strong>${goalTitle || 'Savings Goal'}</strong>! Outstanding commitment to your financial future.`;
+        if (msg) msg.innerHTML = `You have reached 100% of your target for <strong>${escapeHtml(goalTitle || 'Savings Goal')}</strong>! Outstanding commitment to your financial future.`;
         if (modal) modal.style.display = "flex";
     }
 
@@ -1988,14 +2434,630 @@ document.addEventListener("DOMContentLoaded", () => {
         const nextIdx = (THEMES.indexOf(currentTheme) + 1) % THEMES.length;
         const nextTheme = THEMES[nextIdx];
         applyTheme(nextTheme);
-        const names = { sapphire: "Sapphire Blue", emerald: "Emerald Green", cyberpunk: "Cyberpunk Violet" };
-        showToast(`Switched theme accent to ${names[nextTheme]} 🎨`);
+        const names = { sapphire: "Cobalt Blue", emerald: "Forest Emerald", cyberpunk: "Midnight Indigo" };
+        showToast(`Switched theme accent to ${names[nextTheme]}`);
     }
 
     const themeAccentBtn = document.getElementById("themeAccentBtn");
     const mobileThemeBtn = document.getElementById("mobileThemeBtn");
     if (themeAccentBtn) themeAccentBtn.addEventListener("click", cycleTheme);
     if (mobileThemeBtn) mobileThemeBtn.addEventListener("click", cycleTheme);
+
+    // =========================================================================
+    // 27. ROADMAP FEATURES 1-6: INSIGHTS RADAR, REAL AI, SMS/CSV, SPLITS, DEBTS, PWA & PDF
+    // =========================================================================
+    var insightsSummary = null;
+    var splitsData = { summary: { owedToMe: 0, iOwe: 0, netBalance: 0 }, data: [] };
+    var debtsData = { summary: { totalRemaining: 0, totalMonthlyEmi: 0, avalanche: null, snowball: null }, data: [] };
+    var alertPreferences = { emailBudgetAlerts: true, smsBillReminders: false };
+    var insightsRefreshTimer = null;
+
+    // 27a. PWA Service Worker & Install Prompt
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById("installAppBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installAppBtn) installAppBtn.style.display = "inline-flex";
+    });
+    if (installAppBtn) {
+        installAppBtn.addEventListener("click", async () => {
+            if (!deferredInstallPrompt) {
+                showToast("Open browser menu and tap 'Install App' / 'Add to Home Screen'.");
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+                installAppBtn.style.display = "none";
+                showToast("FinNest installed! Open anytime from your home screen or desktop.");
+            }
+            deferredInstallPrompt = null;
+        });
+    }
+
+    // 27b. Fetch Insights, Splits, Debts, and Alert Preferences
+    async function loadExtraDashboardData() {
+        try {
+            const [insRes, splRes, debtRes, prefRes] = await Promise.all([
+                apiRequest("/insights/summary"),
+                apiRequest("/splits"),
+                apiRequest("/debts"),
+                apiRequest("/insights/alert-preferences")
+            ]);
+            if (insRes && insRes.success && insRes.data) {
+                insightsSummary = insRes.data;
+            }
+            if (splRes && splRes.success) {
+                splitsData = { summary: splRes.summary || {}, data: splRes.data || [] };
+            }
+            if (debtRes && debtRes.success) {
+                debtsData = { summary: debtRes.summary || {}, data: debtRes.data || [] };
+            }
+            if (prefRes && prefRes.success && prefRes.preferences) {
+                alertPreferences = prefRes.preferences;
+            }
+        } catch (err) {
+            console.warn("Extra insights fetch failed:", err);
+        }
+        renderInsightsRadar();
+        renderSplits();
+        renderDebts();
+    }
+
+    async function refreshInsightsOnly() {
+        const res = await apiRequest("/insights/summary");
+        if (res && res.success && res.data) {
+            insightsSummary = res.data;
+            renderInsightsRadar();
+        }
+    }
+
+    function scheduleInsightsRefresh() {
+        clearTimeout(insightsRefreshTimer);
+        insightsRefreshTimer = setTimeout(() => {
+            refreshInsightsOnly();
+        }, 300);
+    }
+
+    const __baseRefreshUI = refreshUI;
+    refreshUI = function () {
+        __baseRefreshUI();
+        scheduleInsightsRefresh();
+    };
+
+    // 27c. Safe-to-Spend, Financial Health Score & 14-Day Bills Radar
+    function renderInsightsRadar() {
+        if (!insightsSummary) return;
+        const valEl = document.getElementById("safeToSpendVal");
+        const subEl = document.getElementById("safeToSpendSub");
+        const badgeEl = document.getElementById("healthScoreBadge");
+        const pillarsEl = document.getElementById("healthPillarsRow");
+        const billsListEl = document.getElementById("upcomingBillsList");
+        const analyticsHealthEl = document.getElementById("healthBreakdownCard");
+
+        if (valEl) valEl.textContent = formatCurrency(insightsSummary.safeToSpendToday || 0);
+        if (subEl) {
+            const remDays = insightsSummary.daysRemainingInMonth || 1;
+            const reserved = formatCurrency(insightsSummary.reservedUpcomingBills || 0);
+            subEl.textContent = `${remDays} days left this month • ${reserved} reserved for bills/EMIs`;
+        }
+
+        const hs = insightsSummary.healthScore || { score: 0, grade: "Needs Attention", breakdown: {}, tips: [] };
+        if (badgeEl) {
+            const numEl = badgeEl.querySelector(".health-score-num");
+            if (numEl) numEl.textContent = `${hs.score}`;
+            badgeEl.classList.remove("grade-warn", "grade-risk");
+            if (hs.score < 50) badgeEl.classList.add("grade-risk");
+            else if (hs.score < 75) badgeEl.classList.add("grade-warn");
+            badgeEl.title = `Grade: ${hs.grade}`;
+        }
+
+        const b = hs.breakdown || {};
+        if (pillarsEl) {
+            pillarsEl.innerHTML = `
+                <div class="health-pillar-chip"><span>Savings</span><strong>${b.savingsRateScore ?? 0}/25</strong></div>
+                <div class="health-pillar-chip"><span>Budgets</span><strong>${b.budgetAdherenceScore ?? 0}/25</strong></div>
+                <div class="health-pillar-chip"><span>Runway</span><strong>${b.emergencyRunwayScore ?? 0}/25</strong></div>
+                <div class="health-pillar-chip"><span>Debt Load</span><strong>${b.debtRatioScore ?? 0}/25</strong></div>
+            `;
+        }
+
+        if (analyticsHealthEl) {
+            const tipsHtml = (hs.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join("");
+            analyticsHealthEl.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <strong style="color:#f8fafc;">Monthly Financial Health: ${hs.score}/100 (${escapeHtml(hs.grade)})</strong>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Emergency Runway: ${hs.runwayMonths ?? 0} months • Monthly Savings Rate: ${insightsSummary.savingsRate ?? 0}%</div>
+                    </div>
+                </div>
+                ${tipsHtml ? `<ul style="margin:8px 0 0 18px; font-size:12px; color:#cbd5e1;">${tipsHtml}</ul>` : ""}
+            `;
+        }
+
+        if (billsListEl) {
+            const upcoming = insightsSummary.upcomingBills || [];
+            if (upcoming.length === 0) {
+                billsListEl.innerHTML = '<div class="empty-inline-state">No recurring bills or EMIs due in the next 14 days.</div>';
+            } else {
+                billsListEl.innerHTML = upcoming.map(bill => {
+                    const dueTxt = bill.daysUntilDue === 0 ? "Due Today" : `In ${bill.daysUntilDue} day(s)`;
+                    return `
+                        <div class="upcoming-bill-item">
+                            <div class="upcoming-bill-meta">
+                                <strong>${escapeHtml(bill.title)}</strong>
+                                <span>${escapeHtml(dueTxt)} • ${escapeHtml(bill.category || bill.source)}</span>
+                            </div>
+                            <span class="upcoming-bill-amt">${formatCurrency(bill.amount)}</span>
+                        </div>
+                    `;
+                }).join("");
+            }
+        }
+    }
+
+    // 27d. Real Backend AI Advisor Integration
+    async function sendAiChatPrompt(text) {
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "chat-bubble ai typing-indicator";
+        typingDiv.innerHTML = '<i class="fa-solid fa-robot" style="margin-top: 3px;"></i><div><span></span><span></span><span></span></div>';
+        if (aiChatBody) {
+            aiChatBody.appendChild(typingDiv);
+            aiChatBody.scrollTop = aiChatBody.scrollHeight;
+        }
+
+        const res = await apiRequest("/ai/chat", {
+            method: "POST",
+            body: JSON.stringify({ message: text, currency: activeCurrency })
+        });
+
+        if (typingDiv.parentNode) typingDiv.parentNode.removeChild(typingDiv);
+
+        if (res && res.success && res.reply) {
+            const safeHtml = escapeHtml(res.reply).replace(/\n/g, "<br>");
+            renderChatMessage("ai", safeHtml);
+            return;
+        }
+
+        // Fallback to local engine if backend unreachable
+        processAIResponse(text);
+    }
+
+    // 27e. 1-Second SMS / UPI Quick-Paste Parser & CSV Statement Importer
+    const smsQuickInput = document.getElementById("smsQuickInput");
+    const smsParseBtn = document.getElementById("smsParseBtn");
+    const smsQuickLogBtn = document.getElementById("smsQuickLogBtn");
+
+    async function handleSmsQuickParse(autoSave) {
+        const rawText = smsQuickInput ? smsQuickInput.value.trim() : "";
+        if (!rawText) {
+            showToast("⚠️ Paste a bank or UPI SMS first.");
+            return;
+        }
+
+        const res = await apiRequest("/transactions/parse-sms", {
+            method: "POST",
+            body: JSON.stringify({ text: rawText, autoSave })
+        });
+
+        if (!res || !res.success || !res.parsed) {
+            showToast("⚠️ " + (res?.error || "Could not extract amount from SMS text."));
+            return;
+        }
+
+        if (autoSave && res.data) {
+            transactions.unshift(res.data);
+            if (smsQuickInput) smsQuickInput.value = "";
+            refreshUI();
+            showToast(`Logged ${escapeHtml(res.data.title)} (${formatCurrency(res.data.amount)}) ⚡`);
+            return;
+        }
+
+        const parsed = res.parsed;
+        const titleEl = document.getElementById("txnTitle");
+        const amountEl = document.getElementById("txnAmount");
+        const catEl = document.getElementById("txnCategory");
+        const typeHiddenEl = document.getElementById("txnType");
+        const typeSegBtn = document.querySelector(`#txnTypeSegment .type-seg-btn[data-type="${parsed.type}"]`);
+
+        if (titleEl) titleEl.value = parsed.title || "";
+        if (amountEl) amountEl.value = parsed.amount || "";
+        if (catEl) {
+            const hasOpt = Array.from(catEl.options).some(o => o.value === parsed.category);
+            catEl.value = hasOpt ? parsed.category : "other";
+        }
+        if (typeSegBtn) typeSegBtn.click();
+        else if (typeHiddenEl) typeHiddenEl.value = parsed.type;
+        showToast("SMS parsed into form! Review and click Log Transaction.");
+    }
+
+    if (smsParseBtn) smsParseBtn.addEventListener("click", () => handleSmsQuickParse(false));
+    if (smsQuickLogBtn) smsQuickLogBtn.addEventListener("click", () => handleSmsQuickParse(true));
+
+    // CSV Importer Modal
+    const importCsvModal = document.getElementById("importCsvModal");
+    const openImportCsvBtn = document.getElementById("openImportCsvBtn");
+    const closeImportCsvModal = document.getElementById("closeImportCsvModal");
+    const cancelImportCsvBtn = document.getElementById("cancelImportCsvBtn");
+    const importCsvFileInput = document.getElementById("importCsvFileInput");
+    const importCsvTextarea = document.getElementById("importCsvTextarea");
+    const importCsvConfirmBtn = document.getElementById("importCsvConfirmBtn");
+
+    function closeCsvModal() {
+        if (importCsvModal) importCsvModal.style.display = "none";
+    }
+    if (openImportCsvBtn) {
+        openImportCsvBtn.addEventListener("click", () => {
+            if (importCsvModal) importCsvModal.style.display = "flex";
+        });
+    }
+    if (closeImportCsvModal) closeImportCsvModal.addEventListener("click", closeCsvModal);
+    if (cancelImportCsvBtn) cancelImportCsvBtn.addEventListener("click", closeCsvModal);
+    if (importCsvFileInput && importCsvTextarea) {
+        importCsvFileInput.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                importCsvTextarea.value = String(ev.target.result || "");
+            };
+            reader.readAsText(file);
+        });
+    }
+    if (importCsvConfirmBtn) {
+        importCsvConfirmBtn.addEventListener("click", async () => {
+            const csvText = importCsvTextarea ? importCsvTextarea.value.trim() : "";
+            if (!csvText) {
+                showToast("⚠️ Choose a CSV file or paste CSV rows first.");
+                return;
+            }
+            const origHtml = importCsvConfirmBtn.innerHTML;
+            importCsvConfirmBtn.disabled = true;
+            importCsvConfirmBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Importing...';
+
+            const res = await apiRequest("/transactions/import-csv", {
+                method: "POST",
+                body: JSON.stringify({ csvText })
+            });
+
+            importCsvConfirmBtn.disabled = false;
+            importCsvConfirmBtn.innerHTML = origHtml;
+
+            if (res && res.success && Array.isArray(res.data)) {
+                transactions = [...res.data, ...transactions];
+                if (importCsvTextarea) importCsvTextarea.value = "";
+                closeCsvModal();
+                refreshUI();
+                showToast(res.message || `Imported ${res.count} transactions!`);
+            } else {
+                showToast("⚠️ " + (res?.error || "CSV import failed."));
+            }
+        });
+    }
+
+    // 27f. Shared Bills / Splits CRUD
+    function renderSplits() {
+        const owedEl = document.getElementById("splitOwedToMeVal");
+        const iOweEl = document.getElementById("splitIOweVal");
+        const netEl = document.getElementById("splitNetVal");
+        const listEl = document.getElementById("splitsList");
+        const summary = splitsData.summary || {};
+
+        if (owedEl) owedEl.textContent = formatCurrency(summary.owedToMe || 0);
+        if (iOweEl) iOweEl.textContent = formatCurrency(summary.iOwe || 0);
+        if (netEl) netEl.textContent = formatCurrency(summary.netBalance || 0);
+        if (!listEl) return;
+
+        const items = splitsData.data || [];
+        if (items.length === 0) {
+            listEl.innerHTML = '<div class="empty-inline-state">No shared expenses yet. Split your first dinner or trip bill above.</div>';
+            return;
+        }
+
+        listEl.innerHTML = items.map(s => {
+            const id = escapeHtml(s._id || s.id);
+            const paidLabel = s.paidBy === "me" ? "You paid" : "Other paid";
+            const chips = (s.participants || []).map(p => {
+                const pid = escapeHtml(p._id);
+                return `
+                    <button type="button" class="participant-chip ${p.settled ? "settled" : ""}" data-split-id="${id}" data-participant-id="${pid}" data-settled="${Boolean(p.settled)}">
+                        <i class="fa-solid ${p.settled ? "fa-circle-check" : "fa-clock"}"></i>
+                        ${escapeHtml(p.name)}: ${formatCurrency(p.shareAmount)}
+                    </button>
+                `;
+            }).join("");
+            return `
+                <div class="split-item">
+                    <div class="split-item-head">
+                        <div>
+                            <strong style="color:#f8fafc;">${escapeHtml(s.title)}</strong>
+                            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(paidLabel)} • Total ${formatCurrency(s.totalAmount)}</div>
+                        </div>
+                        <button type="button" class="btn-danger-sm delete-split-btn" data-id="${id}" title="Delete Split">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <div class="split-participants-row">${chips}</div>
+                </div>
+            `;
+        }).join("");
+
+        listEl.querySelectorAll(".participant-chip").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const splitId = btn.getAttribute("data-split-id");
+                const participantId = btn.getAttribute("data-participant-id");
+                const currentlySettled = btn.getAttribute("data-settled") === "true";
+                const res = await apiRequest(`/splits/${splitId}/settle`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ participantId, settled: !currentlySettled })
+                });
+                if (res && res.success) {
+                    const refreshed = await apiRequest("/splits");
+                    if (refreshed && refreshed.success) {
+                        splitsData = { summary: refreshed.summary || {}, data: refreshed.data || [] };
+                        renderSplits();
+                        scheduleInsightsRefresh();
+                    }
+                    showToast(!currentlySettled ? "Marked participant share as settled! ✅" : "Marked share unsettled.");
+                }
+            });
+        });
+
+        listEl.querySelectorAll(".delete-split-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const id = btn.getAttribute("data-id");
+                const res = await apiRequest(`/splits/${id}`, { method: "DELETE" });
+                if (res && res.success) {
+                    const refreshed = await apiRequest("/splits");
+                    if (refreshed && refreshed.success) {
+                        splitsData = { summary: refreshed.summary || {}, data: refreshed.data || [] };
+                        renderSplits();
+                        scheduleInsightsRefresh();
+                    }
+                    showToast("Split expense deleted.");
+                }
+            });
+        });
+    }
+
+    const addSplitForm = document.getElementById("addSplitForm");
+    if (addSplitForm) {
+        addSplitForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const title = document.getElementById("splitTitle").value.trim();
+            const totalAmount = Number(document.getElementById("splitTotalAmount").value);
+            const paidBy = document.getElementById("splitPaidBy").value;
+            const category = document.getElementById("splitCategory").value;
+            const namesRaw = document.getElementById("splitParticipants").value;
+            const names = namesRaw.split(",").map(n => n.trim()).filter(Boolean);
+
+            if (!title || totalAmount <= 0 || names.length === 0) {
+                showToast("⚠️ Enter a title, valid amount, and at least one participant.");
+                return;
+            }
+
+            const headcount = paidBy === "me" ? names.length + 1 : names.length;
+            const share = Math.round((totalAmount / headcount) * 100) / 100;
+            const participants = names.map(name => ({ name, shareAmount: share, settled: false }));
+
+            const res = await apiRequest("/splits", {
+                method: "POST",
+                body: JSON.stringify({ title, totalAmount, paidBy, category, participants })
+            });
+
+            if (res && res.success) {
+                addSplitForm.reset();
+                const refreshed = await apiRequest("/splits");
+                if (refreshed && refreshed.success) {
+                    splitsData = { summary: refreshed.summary || {}, data: refreshed.data || [] };
+                    renderSplits();
+                    scheduleInsightsRefresh();
+                }
+                showToast("Split expense added! 🤝");
+            } else {
+                showToast("⚠️ " + (res?.error || "Failed to save split."));
+            }
+        });
+    }
+
+    // 27g. Debt & EMI Payoff Planner CRUD
+    function renderDebts() {
+        const remEl = document.getElementById("debtTotalRemainingVal");
+        const emiEl = document.getElementById("debtMonthlyEmiVal");
+        const bannerEl = document.getElementById("debtStrategyBanner");
+        const listEl = document.getElementById("debtsList");
+        const summary = debtsData.summary || {};
+
+        if (remEl) remEl.textContent = formatCurrency(summary.totalRemaining || 0);
+        if (emiEl) emiEl.textContent = formatCurrency(summary.totalMonthlyEmi || 0);
+
+        if (bannerEl) {
+            if (summary.avalanche && summary.snowball && (summary.totalRemaining || 0) > 0) {
+                const avInt = summary.avalanche.totalInterest || 0;
+                const snInt = summary.snowball.totalInterest || 0;
+                const saved = Math.max(0, snInt - avInt);
+                const firstTarget = summary.avalanche.order && summary.avalanche.order[0] ? escapeHtml(summary.avalanche.order[0]) : "highest APR";
+                bannerEl.innerHTML = `<strong>Avalanche Method</strong> clears all debt in <strong>${summary.avalanche.months} months</strong> (${formatCurrency(avInt)} interest) — saving <strong>${formatCurrency(saved)}</strong> vs Snowball (${summary.snowball.months} mo). Priority target: <strong>${firstTarget}</strong>.`;
+            } else {
+                bannerEl.textContent = "Add a loan, credit card, or EMI below to compare Avalanche vs. Snowball payoff timelines.";
+            }
+        }
+
+        if (!listEl) return;
+        const items = debtsData.data || [];
+        if (items.length === 0) {
+            listEl.innerHTML = '<div class="empty-inline-state">Zero active debts or EMIs logged.</div>';
+            return;
+        }
+
+        listEl.innerHTML = items.map(d => {
+            const id = escapeHtml(d._id || d.id);
+            return `
+                <div class="debt-item">
+                    <div class="debt-item-head">
+                        <div>
+                            <strong style="color:#f8fafc;">${escapeHtml(d.name)}</strong>
+                            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(d.interestRate)}% APR • EMI ${formatCurrency(d.emiAmount)} on Day ${d.dueDay}</div>
+                        </div>
+                        <strong style="color:#f87171;">${formatCurrency(d.remainingBalance)} left</strong>
+                    </div>
+                    <div class="debt-actions-row">
+                        <button type="button" class="btn-subtle-sm pay-debt-emi-btn" data-id="${id}" data-emi="${Number(d.emiAmount)}">
+                            <i class="fa-solid fa-check"></i> Record EMI (${formatCurrency(d.emiAmount)})
+                        </button>
+                        <button type="button" class="btn-danger-sm delete-debt-btn" data-id="${id}" title="Delete Debt">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        listEl.querySelectorAll(".pay-debt-emi-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const id = btn.getAttribute("data-id");
+                const amount = Number(btn.getAttribute("data-emi"));
+                const res = await apiRequest(`/debts/${id}/pay`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ amount, logTransaction: true })
+                });
+                if (res && res.success) {
+                    if (res.transaction) transactions.unshift(res.transaction);
+                    const refreshed = await apiRequest("/debts");
+                    if (refreshed && refreshed.success) {
+                        debtsData = { summary: refreshed.summary || {}, data: refreshed.data || [] };
+                        renderDebts();
+                    }
+                    refreshUI();
+                    showToast(res.message || "EMI payment recorded!");
+                } else {
+                    showToast("⚠️ " + (res?.error || "Could not record EMI payment."));
+                }
+            });
+        });
+
+        listEl.querySelectorAll(".delete-debt-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const id = btn.getAttribute("data-id");
+                const res = await apiRequest(`/debts/${id}`, { method: "DELETE" });
+                if (res && res.success) {
+                    const refreshed = await apiRequest("/debts");
+                    if (refreshed && refreshed.success) {
+                        debtsData = { summary: refreshed.summary || {}, data: refreshed.data || [] };
+                        renderDebts();
+                        scheduleInsightsRefresh();
+                    }
+                    showToast("Debt removed.");
+                }
+            });
+        });
+    }
+
+    const addDebtForm = document.getElementById("addDebtForm");
+    if (addDebtForm) {
+        addDebtForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("debtName").value.trim();
+            const type = document.getElementById("debtType").value;
+            const remainingBalance = Number(document.getElementById("debtRemaining").value);
+            const interestRate = Number(document.getElementById("debtRate").value);
+            const emiAmount = Number(document.getElementById("debtEmi").value);
+            const dueDay = Number(document.getElementById("debtDueDay").value) || 5;
+
+            if (!name || remainingBalance <= 0 || emiAmount <= 0) {
+                showToast("⚠️ Enter valid debt details.");
+                return;
+            }
+
+            const res = await apiRequest("/debts", {
+                method: "POST",
+                body: JSON.stringify({
+                    name,
+                    type,
+                    principal: remainingBalance,
+                    remainingBalance,
+                    interestRate,
+                    emiAmount,
+                    dueDay
+                })
+            });
+
+            if (res && res.success) {
+                addDebtForm.reset();
+                const refreshed = await apiRequest("/debts");
+                if (refreshed && refreshed.success) {
+                    debtsData = { summary: refreshed.summary || {}, data: refreshed.data || [] };
+                    renderDebts();
+                    scheduleInsightsRefresh();
+                }
+                showToast("Debt & EMI added to payoff planner! 📊");
+            } else {
+                showToast("⚠️ " + (res?.error || "Failed to add debt."));
+            }
+        });
+    }
+
+    // 27h. Proactive Email / SMS Alert Digest Trigger
+    async function triggerProactiveAlertsDigest() {
+        const res = await apiRequest("/insights/send-alerts", { method: "POST" });
+        if (res && res.success) {
+            showToast(res.message || `Sent ${res.alerts ? res.alerts.length : 0} alerts.`);
+        } else {
+            showToast("⚠️ " + (res?.error || "Could not dispatch alerts."));
+        }
+    }
+    const sendAlertDigestBtn = document.getElementById("sendAlertDigestBtn");
+    const testAlertsSettingsBtn = document.getElementById("testAlertsSettingsBtn");
+    if (sendAlertDigestBtn) sendAlertDigestBtn.addEventListener("click", triggerProactiveAlertsDigest);
+    if (testAlertsSettingsBtn) testAlertsSettingsBtn.addEventListener("click", triggerProactiveAlertsDigest);
+
+    // 27i. Monthly Printable PDF Financial Report
+    function generatePrintableReport() {
+        const sheet = document.getElementById("printReportSheet");
+        if (!sheet) return;
+        const ins = insightsSummary || {};
+        const hs = ins.healthScore || { score: 0, grade: "N/A" };
+        const recentRows = transactions.slice(0, 15).map(t => `
+            <tr>
+                <td>${escapeHtml(new Date(t.date).toLocaleDateString("en-IN"))}</td>
+                <td>${escapeHtml(t.title)}</td>
+                <td style="text-transform:uppercase;">${escapeHtml(t.category)}</td>
+                <td>${escapeHtml(t.type)}</td>
+                <td>${formatCurrency(t.amount)}</td>
+            </tr>
+        `).join("");
+
+        sheet.innerHTML = `
+            <h1>FinNest Monthly Financial Health Report</h1>
+            <p style="font-size:13px; color:#475569;">Prepared for <strong>${escapeHtml(currentUser.name || "User")}</strong> (${escapeHtml(currentUser.email || "")}) • Generated on ${escapeHtml(new Date().toLocaleDateString("en-IN"))}</p>
+            <div class="print-report-grid">
+                <div class="print-stat-box"><div>Monthly Income</div><strong>${formatCurrency(ins.monthlyIncome || 0)}</strong></div>
+                <div class="print-stat-box"><div>Monthly Expenses</div><strong>${formatCurrency(ins.monthlyExpense || 0)}</strong></div>
+                <div class="print-stat-box"><div>Safe-to-Spend Today</div><strong>${formatCurrency(ins.safeToSpendToday || 0)}</strong></div>
+                <div class="print-stat-box"><div>Financial Health Score</div><strong>${hs.score}/100 (${escapeHtml(hs.grade)})</strong></div>
+                <div class="print-stat-box"><div>Remaining Debt</div><strong>${formatCurrency((debtsData.summary && debtsData.summary.totalRemaining) || 0)}</strong></div>
+                <div class="print-stat-box"><div>Net Shared Splits</div><strong>${formatCurrency((splitsData.summary && splitsData.summary.netBalance) || 0)}</strong></div>
+            </div>
+            <h3 style="margin-top:16px;">Recent Transactions</h3>
+            <table class="print-report-table">
+                <thead>
+                    <tr><th>Date</th><th>Title</th><th>Category</th><th>Type</th><th>Amount</th></tr>
+                </thead>
+                <tbody>${recentRows || '<tr><td colspan="5">No transactions logged yet.</td></tr>'}</tbody>
+            </table>
+        `;
+        window.print();
+    }
+
+    const exportPdfReportBtn = document.getElementById("exportPdfReportBtn");
+    const exportPdfAnalyticsBtn = document.getElementById("exportPdfAnalyticsBtn");
+    if (exportPdfReportBtn) exportPdfReportBtn.addEventListener("click", generatePrintableReport);
+    if (exportPdfAnalyticsBtn) exportPdfAnalyticsBtn.addEventListener("click", generatePrintableReport);
 
 });
 

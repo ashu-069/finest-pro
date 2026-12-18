@@ -25,10 +25,27 @@ const userSchema = new mongoose.Schema(
                 "Please provide a valid email address"
             ]
         },
+        phone: {
+            type: String,
+            unique: true,
+            sparse: true,
+            trim: true
+        },
+        phoneVerified: {
+            type: Boolean,
+            default: false
+        },
+        emailVerified: {
+            type: Boolean,
+            get: function (v) {
+                // Treat missing emailVerified on existing users as verified so nobody is locked out
+                return v === undefined || v === null ? true : v;
+            }
+        },
         password: {
             type: String,
             required: [true, "Password is required"],
-            minlength: [4, "Password must be at least 4 characters long"]
+            minlength: [8, "Password must be at least 8 characters long"]
         },
         resetPasswordTokenHash: {
             type: String
@@ -38,16 +55,39 @@ const userSchema = new mongoose.Schema(
         },
         googleId: {
             type: String
+        },
+        alertPreferences: {
+            emailBudgetAlerts: {
+                type: Boolean,
+                default: true
+            },
+            smsBillReminders: {
+                type: Boolean,
+                default: false
+            }
         }
     },
     {
-        timestamps: true
+        timestamps: true,
+        toJSON: { getters: true },
+        toObject: { getters: true }
     }
 );
+
+// Treat missing emailVerified on existing loaded documents as verified
+userSchema.post("init", function () {
+    if (this.emailVerified === undefined || this.emailVerified === null) {
+        this.emailVerified = true;
+    }
+});
 
 // Pre-save hook: Hash password with bcrypt before saving if it was modified
 userSchema.pre("save", async function (next) {
     if (!this.isModified("password")) {
+        return next();
+    }
+    // If password is already a valid bcrypt hash, do not hash it again
+    if (/^\$2[abxy]\$\d{2}\$[A-Za-z0-9./]{53}$/.test(this.password)) {
         return next();
     }
     try {
@@ -66,7 +106,7 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 
 // Transform output to exclude password hash and reset tokens when converting to JSON
 userSchema.methods.toJSON = function () {
-    const obj = this.toObject();
+    const obj = this.toObject({ getters: true });
     delete obj.password;
     delete obj.resetPasswordTokenHash;
     delete obj.resetPasswordExpires;

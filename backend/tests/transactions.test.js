@@ -8,24 +8,20 @@ describe("Transactions API - Protected CRUD and Authorization Tests", () => {
 
     beforeEach(async () => {
         // Register primary user
-        const userRes = await request(app)
-            .post("/api/auth/register")
-            .send({
-                name: "Primary User",
-                email: "primary@example.com",
-                password: "password123"
-            });
-        userToken = userRes.body.token;
+        const primary = await createTestUser({
+            name: "Primary User",
+            email: "primary@example.com",
+            phone: "+919876543201"
+        });
+        userToken = primary.token;
 
         // Register secondary user for data isolation tests
-        const otherRes = await request(app)
-            .post("/api/auth/register")
-            .send({
-                name: "Secondary User",
-                email: "secondary@example.com",
-                password: "password123"
-            });
-        otherUserToken = otherRes.body.token;
+        const secondary = await createTestUser({
+            name: "Secondary User",
+            email: "secondary@example.com",
+            phone: "+919876543202"
+        });
+        otherUserToken = secondary.token;
     });
 
     // ========================================================
